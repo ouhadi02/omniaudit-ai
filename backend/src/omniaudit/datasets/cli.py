@@ -187,7 +187,7 @@ def _command_convert(registry: Registry, args: argparse.Namespace, root: Path, o
     for entry in entries:
         if entry.name not in ADAPTERS:
             print(
-                f"Aucun adaptateur pour {entry.name} (prévu : T-D2b, T-D3, T-D4, T-D5).",
+                f"Aucun adaptateur pour {entry.name} (prévu : T-D3, T-D4, T-D5).",
                 file=sys.stderr,
             )
             return EXIT_USAGE

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from test_datasets_cord import make_cord, png, truth, write_parquet
 from test_datasets_sroie import make_sroie
 
 from omniaudit.datasets.adapters.output import read_converted, write_converted
@@ -76,8 +77,8 @@ def test_second_run_removes_stale_files_and_is_byte_identical(folders: tuple[Pat
 
 def test_unknown_adapter_exits_2(folders: tuple[Path, Path], capsys: Capture) -> None:
     root, out = folders
-    assert run(["convert", "cord_v2"], root, out) == 2
-    message = "Aucun adaptateur pour cord_v2 (prévu : T-D2b, T-D3, T-D4, T-D5)."
+    assert run(["convert", "funsd"], root, out) == 2
+    message = "Aucun adaptateur pour funsd (prévu : T-D3, T-D4, T-D5)."
     assert message in capsys.readouterr().err
     assert not out.exists()
     assert run(["convert", "no_such_dataset"], root, out) == 2
@@ -171,3 +172,130 @@ def test_reader_falls_back_to_the_previous_tree_during_a_swap(folders: tuple[Pat
     expected = read_converted(out, "sroie")
     os.replace(out / "sroie", out / "sroie.old")
     assert read_converted(out, "sroie") == expected
+
+
+LINE_COLUMNS = ("description", "quantity", "unit_price", "line_total")
+
+
+@pytest.fixture
+def cord_folders(tmp_path: Path) -> tuple[Path, Path]:
+    root = tmp_path / "raw"
+    gt_parse = {
+        "menu": [
+            {"nm": "A", "cnt": "1", "unitprice": "5,000", "price": "5,000"},
+            {"nm": "B", "cnt": "2x", "price": "(9)"},
+        ],
+        "total": {"total_price": "10,000"},
+    }
+    rows = [(png(), json.dumps(truth("train", 0, gt_parse=gt_parse)))]
+    make_cord(root, {"train-00000-of-00004.parquet": rows})
+    return root, tmp_path / "out"
+
+
+def test_convert_cord_writes_manifest_and_documents(
+    cord_folders: tuple[Path, Path], capsys: Capture
+) -> None:
+    root, out = cord_folders
+    assert run(["convert", "cord_v2"], root, out) == 0
+    text = capsys.readouterr().out
+    assert "cord_v2 : 6 document(s)" in text
+    assert "partition train : 4 document(s)" in text
+    assert "partition validation : 1 document(s)" in text
+    folder = out / "cord_v2"
+    names = sorted(path.name for path in (folder / "documents").iterdir())
+    assert names == [
+        "test-0000.json",
+        "train-0000.json",
+        "train-0001.json",
+        "train-0002.json",
+        "train-0003.json",
+        "validation-0000.json",
+    ]
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["split_seed"] is None and manifest["split_ratio_test"] is None
+    assert manifest["field_mapping"]["totals.total_incl_tax"] == "total.total_price"
+    document = json.loads((folder / "documents" / "train-0000.json").read_bytes())
+    assert document["image"] == "train-00000-of-00004.parquet#row=0"
+    assert document["fields"]["totals.total_incl_tax"]["value"] == "10000"
+    assert document["line_items"][0]["unit_price"]["value"] == "5000"
+
+
+def test_convert_cord_is_byte_identical_across_runs(cord_folders: tuple[Path, Path]) -> None:
+    root, out = cord_folders
+    assert run(["convert", "cord_v2"], root, out) == 0
+    first = snapshot(out / "cord_v2")
+    assert run(["convert", "cord_v2"], root, out) == 0
+    assert snapshot(out / "cord_v2") == first
+
+
+def test_convert_cord_with_missing_files_exits_1(tmp_path: Path, capsys: Capture) -> None:
+    assert run(["convert", "cord_v2"], tmp_path / "raw", tmp_path / "out") == 1
+    assert "fetch cord_v2" in capsys.readouterr().err
+
+
+def test_convert_cord_with_a_bad_row_exits_1(tmp_path: Path, capsys: Capture) -> None:
+    root = tmp_path / "raw"
+    dataset = make_cord(root)
+    write_parquet(dataset / "test-00000-of-00001.parquet", [(png(), "{broken")])
+    assert run(["convert", "cord_v2"], root, tmp_path / "out") == 1
+    assert "test-00000-of-00001.parquet" in capsys.readouterr().err
+
+
+def test_stats_cord_text(cord_folders: tuple[Path, Path], capsys: Capture) -> None:
+    root, out = cord_folders
+    run(["convert", "cord_v2"], root, out)
+    capsys.readouterr()
+    assert run(["stats", "cord_v2"], root, out) == 0
+    text = capsys.readouterr().out
+    assert "6 document(s)" in text
+    assert "lignes d'articles par document : min 0, médiane 0, max 2 (total 2)" in text
+    for column in LINE_COLUMNS:
+        assert f"    {column}" in text
+    assert "    quantity" in text and "train 2 / 0 / 0 / 0" in text
+    assert "    line_total" in text and "train 1 / 0 / 1 / 0" in text
+
+
+def test_stats_cord_json(cord_folders: tuple[Path, Path], capsys: Capture) -> None:
+    root, out = cord_folders
+    run(["convert", "cord_v2"], root, out)
+    capsys.readouterr()
+    assert run(["stats", "cord_v2", "--json"], root, out) == 0
+    stats = json.loads(capsys.readouterr().out)["cord_v2"]
+    assert stats["documents_per_split"] == {"test": 1, "train": 4, "validation": 1}
+    items = stats["line_items"]
+    assert items["per_document"] == {"min": 0, "median": 0, "max": 2}
+    assert items["total"] == 2
+    assert set(items["columns"]) == set(LINE_COLUMNS)
+    assert items["columns"]["description"]["train"] == {
+        "ok": 2,
+        "missing": 0,
+        "invalid": 0,
+        "not_annotated": 0,
+    }
+    assert items["columns"]["unit_price"]["train"] == {
+        "ok": 1,
+        "missing": 1,
+        "invalid": 0,
+        "not_annotated": 0,
+    }
+    assert items["columns"]["unit_price"]["test"]["ok"] == 0
+    assert stats["fields"]["totals.total_incl_tax"]["train"]["ok"] == 1
+    assert stats["fields"]["currency"]["train"]["not_annotated"] == 4
+
+
+def test_stats_sroie_has_zero_line_item_statistics(
+    folders: tuple[Path, Path], capsys: Capture
+) -> None:
+    root, out = folders
+    run(["convert", "sroie"], root, out)
+    capsys.readouterr()
+    assert run(["stats", "sroie", "--json"], root, out) == 0
+    items = json.loads(capsys.readouterr().out)["sroie"]["line_items"]
+    assert items["per_document"] == {"min": 0, "median": 0, "max": 0}
+    assert items["total"] == 0
+    for column in LINE_COLUMNS:
+        for counts in items["columns"][column].values():
+            assert counts == {"ok": 0, "missing": 0, "invalid": 0, "not_annotated": 0}
+    assert run(["stats", "sroie"], root, out) == 0
+    text = capsys.readouterr().out
+    assert "lignes d'articles par document : min 0, médiane 0, max 0 (total 0)" in text

@@ -176,3 +176,81 @@ def normalize_field(path: str, raw: str | None) -> FieldTruth:
     if kind == "currency":
         return normalize_currency(raw)
     return normalize_text(raw)
+
+
+_IDR_BODY = re.compile(r"\d+(?:[., ]\d+)*")
+_IDR_PREFIX = re.compile(r"(?:rp\.?|idr)\s*", re.IGNORECASE)
+_QUANTITY = re.compile(r"(?:[xX]\s*)?(\d+(?:[.,]\d+)?)\s*(?:[A-Za-z]+)?")
+
+
+def _idr_body(raw: str) -> str:
+    """The number of an IDR amount without bracket, ``@`` and currency prefix, spaces stripped."""
+    text = raw.strip()
+    if text.startswith("[") and text.endswith("]"):
+        text = text[1:-1].strip()
+    if text.startswith("@"):
+        text = text[1:].strip()
+    return _IDR_PREFIX.sub("", text, count=1).strip() if _IDR_PREFIX.match(text) else text
+
+
+def _idr_value(body: str) -> str | None:
+    """Plain decimal text of an IDR number written with ``.``, ``,`` or space separators."""
+    if not _IDR_BODY.fullmatch(body):
+        return None
+    groups = re.split(r"[., ]", body)
+    separators = re.findall(r"[., ]", body)
+    if not separators:
+        return body
+    decimal = ""
+    if len(groups[-1]) in (1, 2):
+        if separators[-1] == " ":
+            return None
+        decimal = groups[-1]
+        integer_groups, thousands = groups[:-1], separators[:-1]
+        if thousands and separators[-1] in thousands:
+            return None
+    elif len(groups[-1]) == 3:
+        integer_groups, thousands = groups, separators
+    else:
+        return None
+    if len(set(thousands)) > 1:
+        return None
+    if thousands and not (
+        1 <= len(integer_groups[0]) <= 3 and all(len(group) == 3 for group in integer_groups[1:])
+    ):
+        return None
+    integer = "".join(integer_groups)
+    return f"{integer}.{decimal}" if decimal else integer
+
+
+def normalize_idr_amount(raw: str | None) -> FieldTruth:
+    """Read an Indonesian rupiah amount as a decimal string, digits kept as written.
+
+    Accepts a leading ``Rp`` / ``Rp.`` / ``IDR``, a leading ``@``, one pair of ``[...]`` and
+    ``.``, ``,`` or a space as thousands separator (a group of exactly three digits). A last
+    separator followed by one or two digits is the decimal separator (``9.999,99`` gives
+    ``9999.99``). Negative values, parentheses, trailing signs, letters and broken digit groups
+    (``1,00,000``) are ``invalid``: nothing is guessed.
+    """
+    if raw is None or _is_blank(raw):
+        return _missing()
+    value = _idr_value(_idr_body(raw))
+    if value is None:
+        return _invalid(raw, "montant en roupies illisible")
+    return FieldTruth(value=value, raw_text=raw, status="ok")
+
+
+def normalize_quantity(raw: str | None) -> FieldTruth:
+    """Read a quantity as a decimal string, digits kept as written.
+
+    A leading or trailing ``x`` / ``X`` multiplier marker and a trailing alphabetic unit
+    (``2Prs``) are dropped; the rest is digits with at most one ``.`` or ``,`` decimal
+    separator. Zero is allowed; anything else is ``invalid``.
+    """
+    if raw is None or _is_blank(raw):
+        return _missing()
+    text = raw.strip()
+    match = _QUANTITY.fullmatch(text)
+    if match is None:
+        return _invalid(raw, "quantité illisible")
+    return FieldTruth(value=match.group(1).replace(",", "."), raw_text=raw, status="ok")

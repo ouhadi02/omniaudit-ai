@@ -65,12 +65,14 @@ Commandes (depuis la racine du dépôt) :
 backend\.venv\Scripts\python -m omniaudit.datasets convert sroie
 backend\.venv\Scripts\python -m omniaudit.datasets stats sroie
 backend\.venv\Scripts\python -m omniaudit.datasets stats sroie --json
+backend\.venv\Scripts\python -m omniaudit.datasets convert cord_v2
+backend\.venv\Scripts\python -m omniaudit.datasets stats cord_v2
 ```
 
 | Commande | Effet |
 |---|---|
-| `convert <nom>... [--root DIR] [--out DIR]` | Convertit les jeux nommés (seul `sroie` a un adaptateur pour l'instant) et réécrit entièrement `<out>/<nom>/` (défaut `data/processed`). Les fichiers d'une exécution précédente ne survivent pas ; deux exécutions donnent des fichiers identiques octet pour octet. |
-| `stats <nom>... [--root DIR] [--out DIR] [--json]` | Lit la conversion et affiche, par partition, le nombre de documents, les documents incomplets, les mots par document (minimum, médiane, maximum) et, pour chaque champ clé, le nombre de `ok`, `missing`, `invalid` et `not_annotated`. `--json` donne les mêmes statistiques en un objet JSON. |
+| `convert <nom>... [--root DIR] [--out DIR]` | Convertit les jeux nommés (`sroie` et `cord_v2` ont un adaptateur ; prévus : T-D3, T-D4, T-D5) et réécrit entièrement `<out>/<nom>/` (défaut `data/processed`). Les fichiers d'une exécution précédente ne survivent pas ; deux exécutions donnent des fichiers identiques octet pour octet. |
+| `stats <nom>... [--root DIR] [--out DIR] [--json]` | Lit la conversion et affiche, par partition, le nombre de documents, les documents incomplets, les mots par document (minimum, médiane, maximum), pour chaque champ clé le nombre de `ok`, `missing`, `invalid` et `not_annotated`, puis les lignes d'articles : lignes par document (minimum, médiane, maximum), total, et les quatre statuts de chacune des colonnes `description`, `quantity`, `unit_price` et `line_total` (des zéros pour un jeu sans lignes annotées, comme SROIE). `--json` donne les mêmes statistiques en un objet JSON. |
 
 Codes de sortie : `0` succès ; `1` données absentes ou illisibles (lancer `fetch` ou `convert` d'abord) ; `2` erreur d'usage (jeu inconnu, jeu sans adaptateur). Aucune des deux commandes n'accède au réseau.
 
@@ -136,7 +138,34 @@ Sans jeton, la commande affiche « Jeton DocILE absent : déposez-le dans data/p
 | `validation-00000-of-00001.parquet` | 242 080 800 | `0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15` |
 | `test-00000-of-00001.parquet` | 234 202 795 | `51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7` |
 
-- **Limites connues :** reçus indonésiens, monnaie IDR, mise en page de reçus de caisse ; pas de factures fournisseurs ; les fichiers parquet demandent une bibliothèque de lecture (dans l'adaptateur, pas dans ce paquet).
+- **Limites connues :** reçus indonésiens, monnaie IDR, mise en page de reçus de caisse ; pas de factures fournisseurs ; l'adaptateur lit les fichiers parquet avec `pyarrow`.
+- **Adaptateur `cord_v2` (format commun) :** lit les six fichiers parquet de `data/raw/cord_v2/` par petits lots de 16 lignes, un fichier à la fois. Les images ne sont ni extraites ni copiées. Les mots viennent des `valid_line` : ce sont les lignes de texte annotées du reçu, pas une OCR complète de la photo.
+- **Référence d'image :** `image` vaut `<fichier>.parquet#row=<numéro de ligne dans ce fichier>` (par exemple `train-00002-of-00004.parquet#row=17`). `read_cord_image(dataset_dir, image_ref)` (dans `omniaudit.datasets.adapters`) relit les octets de cette seule ligne ; une référence mal formée ou un fichier absent donne une `AdapterError` en français. La taille de l'image est lue dans son en-tête (sans décoder les pixels) ; si elle diffère de `meta.image_size`, la taille réelle est utilisée et un avertissement est ajouté au document.
+- **Partitions officielles :** `train` (800), `valid` devient `validation` (100) et `test` (100). Le `doc_id` est `<partition>-<image_id sur 4 chiffres>` (`validation-0007`). Une ligne dont `meta.split` ne correspond pas au nom du fichier, ou un identifiant en double, arrête la conversion avec une erreur. Pas de graine ni de ratio : `split_origin` vaut `official`.
+- **Correspondance des champs clés :**
+
+| Clé CORD | Chemin partagé | Normalisation |
+|---|---|---|
+| `sub_total.subtotal_price` | `totals.subtotal` | montant en roupies |
+| `sub_total.tax_price` | `totals.tax_total` | montant en roupies |
+| `total.total_price` | `totals.total_incl_tax` | montant en roupies |
+| aucune | tous les autres champs clés | `not_annotated` |
+
+  Le magasin, la date et la devise ne sont pas annotés dans cette version : `supplier.name`, `invoice_date` et `currency` restent `not_annotated` (IDR est implicite, il n'est pas inventé). `totals.total_excl_tax` n'est pas déduit. Une clé ou une section absente, ou une chaîne vide, donne `missing`. Une valeur donnée sous forme de liste de textes est normalisée élément par élément : si tous sont `ok` et égaux, le champ est `ok` (`raw_text` = éléments joints par ` | `) avec un avertissement du document ; sinon il est `invalid` (« plusieurs valeurs annotées »). `sub_total` donné comme liste d'objets est lu clé par clé de la même façon (une liste d'objets où la clé n'apparaît qu'une fois reste une liste : même règle, avec l'avertissement du document). Tout autre type (objet, nombre) est `invalid`.
+- **Correspondance des lignes d'articles :**
+
+| Clé CORD (`gt_parse.menu[]`) | Colonne | Normalisation |
+|---|---|---|
+| `nm` | `description` | texte |
+| `cnt` | `quantity` | quantité |
+| `unitprice` | `unit_price` | montant en roupies |
+| `price` | `line_total` | montant en roupies |
+
+  Une ligne par élément de premier niveau de `menu` (un objet seul compte pour une ligne), `line_number` à partir de 1 dans l'ordre du fichier. Une clé absente (souvent `unitprice`) donne `missing`. Mêmes règles pour les listes et les autres types que pour les champs clés.
+- **Montants en roupies (`normalize_idr_amount`) :** retire en tête `Rp`, `Rp.` ou `IDR` (casse libre), un `@` et une paire de crochets. Un séparateur `.`, `,` ou espace suivi d'exactement trois chiffres est un séparateur de milliers (`16,500` donne `16500`, `60.000` donne `60000`, `1.000.000` donne `1000000`, `1 500` donne `1500`). Le dernier séparateur suivi d'un ou deux chiffres est la virgule décimale (`9.999,99` donne `9999.99`, `99,999.99` donne `99999.99`, `1,5` donne `1.5`) ; les chiffres décimaux sont gardés tels qu'écrits. Négatif, signe final, parenthèses, `-` seul, lettres restantes, groupes cassés (`1,00,000`, `1071.000`, `154,000,00`) : `invalid`, rien n'est deviné.
+- **Quantités (`normalize_quantity`) :** retire un marqueur `x` / `X` en tête ou en fin et une unité alphabétique finale (`x2`, `2X`, `2 x`, `2Prs` donnent `2`) ; le reste est un nombre avec au plus un séparateur décimal (`0,5` donne `0.5`, `1.00` reste `1.00`). Zéro est accepté. Autre forme (`*2`, `1.2.3`, texte) : `invalid`.
+- **Non converti :** les sous-articles `menu[].sub`, les remises `menu[].discountprice` et `void_menu` (un avertissement du document par nature, avec le nombre d'éléments) ; les paiements (`cashprice`, `changeprice`, `creditcardprice`) ; les autres clés des articles (`num`, `etc`, `itemsubtotal`, `vatyn`), ignorées sans avertissement.
+- **Statistiques mesurées (1 000 documents : 800 `train`, 100 `validation`, 100 `test` ; 209 avertissements) :** mots par document : minimum 5, médiane 20, maximum 135 ; aucun mot ignoré, aucune différence de taille d'image. Avertissements : 157 `menu.sub`, 42 `discountprice`, 1 `void_menu`, 9 listes de valeurs identiques. Champs clés (`ok` / `missing` / `invalid`, toutes partitions) : `totals.total_incl_tax` 966 / 28 / 6, `totals.subtotal` 657 / 338 / 5, `totals.tax_total` 432 / 555 / 13 ; les neuf autres champs sont `not_annotated` partout. Lignes d'articles : 2 577, par document minimum 1, médiane 2, maximum 22. Colonnes (`ok` / `missing` / `invalid`) : `description` 2 565 / 8 / 4, `quantity` 2 322 / 246 / 9, `unit_price` 734 / 1 840 / 3, `line_total` 2 550 / 18 / 9. Les `invalid` sont des annotations non numériques ou hors des formes décrites ci-dessus (`-` seul, pourcentages mêlés au montant, préfixe `*`, groupes de chiffres cassés, plusieurs valeurs différentes) ; aucune colonne ne dépasse 2 % d'`invalid` hors annotations négatives ou non numériques.
 
 ### FUNSD, formulaires numérisés bruités
 
