@@ -1,0 +1,150 @@
+# Jeux de données publics d'évaluation
+
+Ce document décrit les six jeux publics de documents réels retenus par l'[ADR-0005](decisions/0005-strategie-donnees.md) et la commande qui les télécharge. Il complète la section 8.1 du [cahier des charges](cahier_des_charges.md). La source de vérité technique est le registre `backend/src/omniaudit/datasets/registry.json` (version du registre : `1.0.0`). Les valeurs ci-dessous en sont la copie ; un test vérifie que les noms, licences et versions du registre figurent dans ce document.
+
+## Règles
+
+- **Jamais versionnés.** Les fichiers bruts sont téléchargés dans `data/raw/<jeu>/`, dossier exclu de Git. Aucune image, aucune annotation ni aucun enregistrement réel n'est commité, copié dans un test ou redistribué.
+- **Registre versionné.** Chaque jeu a une source épinglée (commit, étiquette de version ou enregistrement Zenodo), une version, une licence, un usage autorisé, et une empreinte SHA-256 pour chaque fichier.
+- **Empreintes observées.** Les empreintes du registre ont été calculées sur les fichiers réellement téléchargés, puis vérifiées par un second téléchargement complet.
+- **Résultats par source et par langue.** Les résultats d'évaluation sont rapportés séparément pour chaque jeu et chaque langue, jamais moyennés entre sources.
+- **Partitions officielles.** Elles sont conservées quand elles existent ; sinon un découpage développement / test fixé par graine est enregistré, et le jeu de test ne sert jamais à régler des seuils.
+- **Langues.** Les jeux publics sont en anglais (indonésien pour CORD). Le français est couvert par le jeu synthétique.
+
+## Utilisation
+
+Depuis la racine du dépôt, avec l'environnement `backend/.venv` :
+
+```powershell
+backend\.venv\Scripts\python -m omniaudit.datasets list
+backend\.venv\Scripts\python -m omniaudit.datasets fetch --all
+backend\.venv\Scripts\python -m omniaudit.datasets fetch cuad funsd
+backend\.venv\Scripts\python -m omniaudit.datasets verify --all
+```
+
+| Commande | Effet |
+|---|---|
+| `python -m omniaudit.datasets list` | Une ligne par jeu : nom, version, licence, accès, taille totale, état local (`absent`, `incomplet`, `présent`, `vérifié`). |
+| `python -m omniaudit.datasets fetch <nom>... \| --all` | Télécharge dans `data/raw/<nom>/`, contrôle la taille et le SHA-256, puis extrait les archives dans `extracted/`. Un fichier déjà présent dont l'empreinte est correcte n'est pas retéléchargé. Un fichier local qui ne correspond pas au registre est signalé et n'est remplacé qu'avec `--force`. |
+| `python -m omniaudit.datasets verify <nom>... \| --all` | Recalcule les empreintes locales et affiche `OK`, `ÉCART`, `ABSENT` (ou `NON VÉRIFIÉ` si le registre n'a pas d'empreinte) pour chaque fichier. |
+
+Options de `fetch` : `--root DIR` (dossier des données brutes, défaut `data/raw`), `--force`, `--no-extract`, `--token-file FILE`, `--timeout SECONDES` (60 par défaut). `--all` télécharge tous les jeux en accès libre ; les jeux à jeton sans jeton et les jeux à accès manuel sont ignorés avec un message.
+
+Codes de sortie : `0` succès ; `1` écart d'empreinte, erreur de téléchargement ou archive dangereuse ; `2` erreur d'usage (jeu inconnu, arguments invalides) ; `3` jeu demandé explicitement mais ignoré (jeton absent ou accès manuel).
+
+Chaque dossier `data/raw/<nom>/` contient un fichier `.fetch.json` (version du registre, version du jeu, nom, empreinte et taille de chaque fichier, URL avec le jeton masqué). Les archives sont extraites en refusant les chemins absolus, les composants `..`, les liens et les fichiers spéciaux.
+
+## Procédure du jeton DocILE
+
+DocILE n'est pas librement téléchargeable : l'accès est accordé sur demande.
+
+1. Demander l'accès sur <https://docile.rossum.ai/> (formulaire de la page du jeu). Rossum envoie un jeton personnel.
+2. Enregistrer le jeton seul, sur une ligne, dans `data/private/docile_token.txt`. Ce dossier est exclu de Git.
+3. Lancer `python -m omniaudit.datasets fetch docile` (ou `--token-file FICHIER` pour un autre emplacement).
+
+Sans jeton, la commande affiche « Jeton DocILE absent : déposez-le dans data/private/docile_token.txt (voir docs/donnees.md). » et se termine avec le code 3 ; `fetch --all` ignore simplement DocILE. Le jeton n'apparaît jamais dans les messages, les journaux ni `.fetch.json`. Tant que l'accès n'est pas accordé, l'empreinte et la taille de DocILE sont inconnues : après le premier téléchargement, elles sont affichées et enregistrées dans `.fetch.json` avec la mention « empreinte non vérifiée (absente du registre) ».
+
+## Fiches
+
+### SROIE (ICDAR 2019), reçus numérisés
+
+- **Nom du registre :** `sroie`
+- **Contenu :** reçus numérisés avec le texte OCR et ses positions (`box/`), les champs clés (`key/` : fournisseur, adresse, date, total) et les images (`img/`).
+- **Version / révision épinglée :** `27be4271b251` (commit `27be4271b251c256f695acbade9a801bffe85994`).
+- **Source exacte :** miroir public GitHub `zzzDavid/ICDAR-2019-SROIE`, archive `https://codeload.github.com/zzzDavid/ICDAR-2019-SROIE/zip/27be4271b251c256f695acbade9a801bffe85994`. Le miroir corrige quelques erreurs du jeu d'origine (script `scripts/check_data.py`). Le jeu officiel est publié sur <https://rrc.cvc.uab.es/?ch=13>.
+- **Licence et usage autorisé :** Usage recherche (SROIE), miroir sous MIT. Le jeu d'origine est destiné à la recherche non commerciale ; la licence MIT du miroir couvre son code, pas les reçus. Pas de redistribution.
+- **Citation :** Z. Huang et al., ICDAR 2019 Competition on Scanned Receipt OCR and Information Extraction (SROIE), ICDAR 2019.
+- **Langues :** anglais.
+- **Partitions officielles :** 626 reçus d'entraînement dans le miroir (`data/img`, `data/box`, `data/key`). La partition de test officielle (347 reçus) n'y figure pas : un découpage développement / test fixé par graine sera enregistré par l'adaptateur.
+- **Usage dans le projet :** E1 et E5, mesure de l'OCR (CER, WER) et des champs clés sur reçus numérisés (total SROIE vers `total_ttc`).
+- **Taille et empreinte :** 1 fichier, 294 236 982 octets (280,6 Mio). SHA-256 : `48563eb9472b5774512aaca716d789f29ef407fb19fe47a4771e8646abb9593a`. Extraite : 1 980 fichiers.
+- **Limites connues :** reçus malaisiens en anglais, un seul type de document ; pas de lignes d'articles dans les champs clés ; partition de test absente du miroir.
+
+### CORD v2, reçus photographiés
+
+- **Nom du registre :** `cord_v2`
+- **Contenu :** 1 000 reçus photographiés, avec images, lignes d'articles et totaux annotés, au format parquet (images et annotations dans le même fichier).
+- **Version / révision épinglée :** `7f0115a4b758` (commit `7f0115a4b758a71d6473b8d085751692da2fef98`).
+- **Source exacte :** dépôt Hugging Face `naver-clova-ix/cord-v2`, fichiers `data/*.parquet` téléchargés par `https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/7f0115a4b758a71d6473b8d085751692da2fef98/data/<fichier>`.
+- **Licence et usage autorisé :** CC BY 4.0, usage libre avec mention de la source.
+- **Citation :** S. Park et al., CORD: A Consolidated Receipt Dataset for Post-OCR Parsing, Document Intelligence Workshop at NeurIPS 2019.
+- **Langues :** indonésien (reçus indonésiens).
+- **Partitions officielles :** entraînement (800 reçus, 4 fichiers), validation (100, 1 fichier), test (100, 1 fichier).
+- **Usage dans le projet :** E1, extraction des lignes d'articles (désignation, quantité, prix, montant) et des totaux.
+- **Taille et empreinte :** 6 fichiers, 2 307 284 272 octets (2,1 Gio au total).
+
+| Fichier | Octets | SHA-256 |
+|---|---|---|
+| `train-00000-of-00004.parquet` | 490 224 630 | `da3994eee1bf9bd3c57f0d53a72c3a6812c8696c5ba26245987949ddf73483cc` |
+| `train-00001-of-00004.parquet` | 441 418 432 | `cce4def16a0d6a6c75f80be712f7494c56c318a8829b712f5c62650155c9e58e` |
+| `train-00002-of-00004.parquet` | 443 802 181 | `591e2db8fe8b1d364b054f46e8c375b7f00e72578914ba46a573b6858162cab2` |
+| `train-00003-of-00004.parquet` | 455 555 434 | `1ffd9de8d6fbcee7630fd4cdfedff05b9b7fabc0fae4fc17557c5fe7cf178748` |
+| `validation-00000-of-00001.parquet` | 242 080 800 | `0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15` |
+| `test-00000-of-00001.parquet` | 234 202 795 | `51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7` |
+
+- **Limites connues :** reçus indonésiens, monnaie IDR, mise en page de reçus de caisse ; pas de factures fournisseurs ; les fichiers parquet demandent une bibliothèque de lecture (dans l'adaptateur, pas dans ce paquet).
+
+### FUNSD, formulaires numérisés bruités
+
+- **Nom du registre :** `funsd`
+- **Contenu :** 199 formulaires numérisés bruités, avec images et annotations JSON (blocs de texte, positions, liens entre champs).
+- **Version / révision épinglée :** `1.0` (archive statique sans numéro de version : l'empreinte SHA-256 fait foi).
+- **Source exacte :** archive officielle `https://guillaumejaume.github.io/FUNSD/dataset.zip`, page du jeu <https://guillaumejaume.github.io/FUNSD/>.
+- **Licence et usage autorisé :** Usage recherche non commercial. Pas de redistribution.
+- **Citation :** G. Jaume, H. K. Ekenel, J.-P. Thiran, FUNSD: A Dataset for Form Understanding in Noisy Scanned Documents, ICDAR-OST 2019.
+- **Langues :** anglais.
+- **Partitions officielles :** `training_data` (149 formulaires) et `testing_data` (50 formulaires).
+- **Usage dans le projet :** E5, qualité de l'OCR (CER, WER) sur documents numérisés dégradés.
+- **Taille et empreinte :** 1 fichier `dataset.zip`, 16 838 830 octets (16,0 Mio). SHA-256 : `c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f`. L'archive contient aussi des fichiers `__MACOSX` sans intérêt, extraits tels quels.
+- **Limites connues :** formulaires et non factures ; petite taille ; anglais seulement.
+
+### RVL-CDIP, classe « invoice »
+
+- **Nom du registre :** `rvl_cdip_invoice`
+- **Contenu :** images de factures numérisées en niveaux de gris, sans annotation de champs, au format parquet (colonnes `image` et `label`).
+- **Version / révision épinglée :** `fad615c9ceae` (commit `fad615c9ceaecb4476b0a01f29c0a15b276b3a2b`).
+- **Source exacte :** miroir public Hugging Face `chainyo/rvl-cdip-invoice`, qui ne contient que la classe `invoice` de RVL-CDIP, téléchargé par `https://huggingface.co/datasets/chainyo/rvl-cdip-invoice/resolve/fad615c9ceaecb4476b0a01f29c0a15b276b3a2b/data/<fichier>`. L'archive complète de RVL-CDIP (environ 38 Go) n'est pas téléchargée. Jeu d'origine : <https://www.cs.cmu.edu/~aharley/rvl-cdip/>.
+- **Licence et usage autorisé :** Usage recherche (IIT-CDIP, Legacy Tobacco Documents). RVL-CDIP est un sous-ensemble de IIT-CDIP (Legacy Tobacco Document Library) ; les conditions sont celles de l'Université de Californie à San Francisco. Pas de redistribution. La carte du miroir indique `license: other`.
+- **Citation :** A. W. Harley, A. Ufkes, K. G. Derpanis, Evaluation of Deep Convolutional Nets for Document Image Classification and Retrieval, ICDAR 2015.
+- **Langues :** anglais.
+- **Partitions officielles :** le miroir expose une seule partition `train` de 19 947 images ; les partitions officielles de RVL-CDIP (entraînement, validation, test) ne sont pas conservées. Un découpage fixé par graine sera enregistré.
+- **Usage dans le projet :** E5, classification des documents et robustesse de la chaîne sur des scans de factures variés.
+- **Taille et empreinte :** 5 fichiers, 2 115 883 366 octets (1,9 Gio au total).
+
+| Fichier | Octets | SHA-256 |
+|---|---|---|
+| `train-00000-of-00005.parquet` | 422 803 027 | `f8eee0665cb93f2f2227b250865038f1ca2e9904e36b8804ec043a6b8d656627` |
+| `train-00001-of-00005.parquet` | 416 424 609 | `9cc92ab70d50cb833cffaf095fbfb887c44012604d21551793d05b3b66b26211` |
+| `train-00002-of-00005.parquet` | 422 892 106 | `10f99a0ee07976444a2464d28b6b7eb601af62dcd7c32c2be73d8b0a1d9e6bfc` |
+| `train-00003-of-00005.parquet` | 423 234 941 | `2fa109337873d7b04d9fdae6a950c116b96f71f39d62587dd431337f0a5f9864` |
+| `train-00004-of-00005.parquet` | 430 528 683 | `a0104ed2dabcb5c133784fd9ec251f7c63f47f75ba63819e46290af8079bf06d` |
+
+- **Limites connues :** images de basse qualité (1 000 pixels au plus), sans vérité terrain de champs ; la provenance du miroir est tierce.
+
+### CUAD v1, contrats commerciaux annotés
+
+- **Nom du registre :** `cuad`
+- **Contenu :** 510 contrats commerciaux (PDF et texte) et plus de 13 000 annotations en 41 catégories de clauses, au format JSON de type SQuAD (`CUAD_v1.json`), avec `master_clauses.csv` et les fichiers `label_group_xlsx`.
+- **Version / révision épinglée :** `1.0` (enregistrement Zenodo 4595826).
+- **Source exacte :** `https://zenodo.org/records/4595826/files/CUAD_v1.zip?download=1`. Zenodo publie la somme MD5 `c38f490a984420b8a62600db401fafd5`, vérifiée sur le fichier téléchargé.
+- **Licence et usage autorisé :** CC BY 4.0, usage libre avec mention de la source.
+- **Citation :** D. Hendrycks, C. Burns, A. Chen, S. Ball, CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review, NeurIPS 2021.
+- **Langues :** anglais.
+- **Partitions officielles :** l'archive Zenodo ne fournit pas de découpage entraînement / test ; un découpage par graine sera enregistré.
+- **Usage dans le projet :** E2, jeu d'évaluation de la recherche de clauses (Recall@k, MRR). Module M2.
+- **Taille et empreinte :** 1 fichier `CUAD_v1.zip`, 105 883 672 octets (100,9 Mio). SHA-256 : `88b694d99007d39777fa44cd72daf8297773d285dc3eab0091ba32078888d18e`. Extraite : 1 051 fichiers.
+- **Limites connues :** contrats américains en anglais, issus de dépôts boursiers ; peu de clauses de prix détaillées au sens d'une facture. Les noms de fichiers sont longs : sous Windows, l'extraction utilise le préfixe de chemins étendus.
+
+### DocILE, factures et documents commerciaux
+
+- **Nom du registre :** `docile`
+- **Contenu :** factures et documents commerciaux réels annotés (champs clés et lignes d'articles, avec positions), environ 6 700 pages annotées.
+- **Version / révision épinglée :** `labeled-trainval` (archive annotée d'entraînement et de validation).
+- **Source exacte :** `https://docile-dataset-rossum.s3.eu-west-1.amazonaws.com/{token}/labeled-trainval.zip`, schéma d'URL tiré du script officiel `download_dataset.sh` du dépôt `rossumai/docile`. Page du jeu : <https://docile.rossum.ai/>.
+- **Licence et usage autorisé :** Usage recherche, accès sur demande. Recherche non commerciale après accord de Rossum, pas de redistribution.
+- **Citation :** Š. Šimsa et al., DocILE Benchmark for Document Information Localization and Extraction, ICDAR 2023.
+- **Langues :** anglais.
+- **Partitions officielles :** `train` et `val` dans l'archive `labeled-trainval`.
+- **Usage dans le projet :** E1, extraction des champs et des lignes sur des mises en page réelles et variées.
+- **Taille et empreinte :** inconnues tant que l'accès n'est pas accordé (`null` dans le registre). Après le premier téléchargement, elles sont affichées et notées dans `.fetch.json`. Aucun téléchargement n'a été fait pour ce document : le jeton n'était pas disponible.
+- **Limites connues :** accès sur demande ; si l'accès tarde, SROIE, CORD v2 et FUNSD servent de repli (ADR-0005).
