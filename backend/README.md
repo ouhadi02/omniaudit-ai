@@ -29,3 +29,15 @@ python -m ruff format --check backend
 
 L'API expose son état sur `http://127.0.0.1:8000/health` et sa documentation sur
 `http://127.0.0.1:8000/docs`.
+
+## Intégration continue
+
+La CI exécute Ruff et les tests sur chaque pull request, sur chaque push vers `main`
+et lors d'un lancement manuel. Avant d'ouvrir une pull request, exécutez ces trois
+commandes depuis le répertoire `backend` et vérifiez qu'elles réussissent :
+
+```bash
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest
+```
