@@ -6,13 +6,13 @@
 |---|---|
 | Nature du document | Spécifications fonctionnelles, techniques et plan de réalisation |
 | Version | 1.0 du 23 novembre 2026 |
-| Statut | À valider par l'équipe et l'encadrement |
+| Statut | À valider par l'encadrement |
 | Périmètre métier | Comptabilité fournisseurs (Accounts Payable) et achats |
 | Déploiement cible | Local / on-premise, fonctionnement hors ligne en exécution |
 | Budget logiciel | 0 € de licences et d'API payantes (hors matériel) |
 | Matériel de référence | GPU NVIDIA 4 Go VRAM, 16 Go RAM, CPU multi-cœurs, Windows 11 + Docker (WSL2) |
 | Durée | 12 semaines : 6 sprints de 2 semaines (Sprint 0 à Sprint 5) |
-| Équipe | 3 ingénieurs (voir section 7) |
+| Réalisation | Ouhadi Chaimae, responsable unique du projet (3 modules, voir section 7) |
 
 > **Principe directeur.** L'IA lit, retrouve et explique. Le code métier calcule, compare et attribue les statuts. L'humain décide. Aucun paiement, rejet ou envoi de litige n'est exécuté automatiquement.
 
@@ -26,7 +26,7 @@
 4. Architecture
 5. Contraintes, sécurité et confidentialité
 6. Données et contrats d'interface
-7. Organisation de l'équipe
+7. Organisation du projet
 8. Évaluation
 9. Plan de réalisation
 10. Recette
@@ -142,7 +142,7 @@ Les schémas de tous ces documents sont définis dans `docs/specifications/champ
 | Analyste AP | Crée les dossiers, examine les écarts, corrige les données, propose une décision |
 | Approbateur (responsable finance) | Valide les dossiers sensibles, les règles et les tolérances |
 | Administrateur | Utilisateurs, rôles, référentiels, sauvegardes, paramètres |
-| Équipe projet | Conçoit, développe, évalue, documente, livre |
+| Responsable du projet | Conçoit, développe, évalue, documente, livre |
 
 ### 2.5 Hypothèses
 
@@ -367,25 +367,25 @@ La conception facilite la conformité au RGPD et à la loi marocaine 09-08, sans
 ## 6. Données et contrats d'interface
 
 - Les schémas partagés (facture, PO, GRN, preuve, écart, verdict, rapport) sont définis en **Pydantic** dans un module commun, et documentés dans `docs/specifications/`.
-- Toute modification d'un schéma partagé passe par une revue des trois ingénieurs et incrémente `schema_version`.
+- Toute modification d'un schéma partagé fait l'objet d'une Pull Request dédiée, vérifie l'impact sur les trois modules et incrémente `schema_version`.
 - Chaque module expose des **exemples JSON** et peut être développé contre des données factices (mocks) tant que le module amont n'est pas prêt.
 
-| Fournisseur | Fournit | Consommateur |
+| Module fournisseur | Fournit | Module consommateur |
 |---|---|---|
-| Ingénieur 1 | Facture extraite + PO/GRN importés (JSON ancré, normalisé, avec confiance) | Ingénieur 3 |
-| Ingénieur 1 | Texte du contrat avec pages et positions | Ingénieur 2 |
-| Ingénieur 2 | Clauses retrouvées + verdict A3 vérifié | Ingénieur 3 |
-| Ingénieur 3 | Règles, tolérances, besoins du rapport, cas de test métier | Ingénieurs 1 et 2 |
+| M1 Documents | Facture extraite + PO/GRN importés (JSON ancré, normalisé, avec confiance) | M3 Audit |
+| M1 Documents | Texte du contrat avec pages et positions | M2 Contrats |
+| M2 Contrats | Clauses retrouvées + verdict A3 vérifié | M3 Audit |
+| M3 Audit | Règles, tolérances, besoins du rapport, cas de test métier | M1 et M2 |
 
 ---
 
-## 7. Organisation de l'équipe
+## 7. Organisation du projet
 
-### 7.1 Responsabilités
+### 7.1 Découpage en modules
 
-Chaque ingénieur est propriétaire d'un module **de bout en bout, y compris son écran** dans l'interface.
+Le projet est réalisé par une seule personne, responsable de l'ensemble. Il est découpé en trois modules indépendants, reliés par des contrats d'interface (section 6). Chaque module est livré **de bout en bout, y compris son écran** dans l'interface.
 
-| | Ingénieur 1 : Document Intelligence | Ingénieur 2 : Contrats et LLM | Ingénieur 3 : Audit et orchestration |
+| | M1 : Document Intelligence | M2 : Contrats et LLM | M3 : Audit et orchestration |
 |---|---|---|---|
 | Cœur IA | Extraction natif + OCR, agent A1, ancrage bbox, confiance, classification | Découpage en clauses, embeddings, recherche hybride, agent A3, vérification des citations | Appariement des lignes, règles R01 à R07, sévérité, workflow, agent A4 |
 | Plateforme | API d'import, MinIO, empreintes, import PO/GRN JSON/CSV, masquage des données personnelles | Ollama et banc d'essai des LLM, pgvector, défense contre l'injection | Statuts, décisions, journal, authentification et rôles, exports |
@@ -393,13 +393,15 @@ Chaque ingénieur est propriétaire d'un module **de bout en bout, y compris son
 | Évaluation | E1 extraction, E5 robustesse | E2 recherche, E3 comparaison des LLM, E6 sécurité | E4 système complet, banc matériel |
 | Données | Rendu des factures en PDF natifs et scans dégradés | Contrats synthétiques avec clauses étiquetées | Générateur de scénarios et d'anomalies (vérité terrain) |
 
-**Responsabilités partagées** : Docker Compose, intégration continue et squelette du dépôt sont faits ensemble au Sprint 0. Un **référent d'intégration** tourne à chaque sprint (ingénieur 1, 2, 3, 1, 2, 3) : il anime le point d'intégration et tient à jour le test de bout en bout.
+**Socle commun** : Docker Compose, intégration continue, squelette du dépôt et schémas partagés sont posés au Sprint 0, avant le travail par module.
 
-### 7.2 Règles de fonctionnement
+### 7.2 Méthode de travail
 
+- **Une tâche = une branche = une Pull Request.** Chaque tâche a une fiche : objectif, fichiers concernés, critères d'acceptation, tests attendus.
+- **Revue systématique** : chaque contribution est relue par rapport à sa fiche et au cahier des charges, corrigée, puis revalidée avant d'ouvrir la Pull Request. Aucune fusion directe dans `main`.
 - Une fonctionnalité est « terminée » quand elle fonctionne sur des exemples représentatifs, a des tests, gère les entrées manquantes ou ambiguës et renvoie ses preuves.
+- Intégration continue verte obligatoire avant fusion.
 - Chaque fin de sprint : **démo de ce qui marche**, pas une liste de code écrit.
-- Branches courtes, revue de code par un autre ingénieur, intégration continue verte avant fusion.
 - Gel des fonctionnalités à la fin de W10. Les semaines 11 et 12 servent à l'évaluation, aux corrections et à la documentation.
 
 ---
@@ -447,7 +449,7 @@ Les résultats sont publiés dans un rapport d'évaluation, avec des scripts rep
 
 Le projet compte six sprints de deux semaines, numérotés de Sprint 0 à Sprint 5 (semaines W1 à W12). Une **tranche verticale** (un dossier traité de bout en bout dans l'interface) est exigée dès la fin du Sprint 2, puis enrichie à chaque sprint.
 
-| Sprint | Semaines | Ingénieur 1 | Ingénieur 2 | Ingénieur 3 | Jalon / définition de « terminé » |
+| Sprint | Semaines | M1 Documents | M2 Contrats et LLM | M3 Audit et orchestration | Jalon / définition de « terminé » |
 |---|---|---|---|---|---|
 | **S0 Fondations** | W1–W2 | Corpus d'exemples ; comparaison PyMuPDF+PaddleOCR vs Docling ; spécification des champs | Contrats exemples ; plan du banc LLM et embeddings ; catégories de clauses et questions types | Règles R01 à R07 et tolérances ; générateur v0 (10 dossiers) ; coque React | `docker compose up` lance toute la pile ; schémas partagés figés avec exemples JSON ; ADR-0001 à 0004 rédigées ; CI en place |
 | **S1 Briques** | W3–W4 | API d'import, MinIO, SHA-256 ; extraction texte natif avec positions ; import PO/GRN | Découpage en clauses ; index pgvector + plein texte ; Ollama opérationnel | Première version du moteur de rapprochement (références exactes) ; tests unitaires des règles | Chaque brique tourne seule sur des données factices, avec tests |
@@ -508,11 +510,11 @@ Le prototype est accepté quand les parcours Must fonctionnent, que les tests cr
 | Risque | Probabilité | Impact | Mesure |
 |---|---|---|---|
 | Périmètre trop large pour 12 semaines | Élevée | Élevé | MoSCoW strict, tranche verticale à W6, gel à W10 |
-| Intégration tardive | Moyenne | Élevé | Schémas figés en S0, mocks, point d'intégration à chaque sprint, référent tournant |
+| Intégration tardive | Moyenne | Élevé | Schémas figés en S0, mocks, point d'intégration à chaque sprint |
 | VRAM ou RAM insuffisantes | Moyenne | Élevé | Budget 5.1, mesures dès S1, modèle plus petit en repli |
 | Qualité OCR insuffisante sur scans | Moyenne | Moyen | Natifs en priorité, scans rapportés à part, revue humaine |
 | Données synthétiques trop « faciles » | Élevée | Moyen | Mises en page variées, dégradation, jeux publics, documents réels si possible |
-| Indisponibilité d'un membre | Moyenne | Moyen | Code revu par un autre membre, documentation continue |
+| Charge de trois modules pour une seule personne | Élevée | Élevé | Priorités MoSCoW, modules découplés par contrats, tests et CI automatisés, revue systématique |
 | Problèmes Docker/GPU sous Windows | Moyenne | Moyen | Ollama natif Windows en repli, documenté dès S0 |
 
 ---

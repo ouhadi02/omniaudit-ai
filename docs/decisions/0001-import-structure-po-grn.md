@@ -2,11 +2,11 @@
 
 - **Statut :** proposé (à valider en Sprint 0)
 - **Date :** 2026-11-23
-- **Décideurs :** équipe OmniAudit AI (ingénieurs 1, 2, 3)
+- **Décideur :** Ouhadi Chaimae
 
 ## Contexte
 
-Un dossier d'audit réunit quatre documents : facture, bon de commande (PO), bon de réception (GRN) et contrat. Deux options existent pour les PO et GRN : les extraire de PDF, comme les factures, ou les importer sous forme de données structurées. Extraire trois types de documents PDF triplerait le travail d'annotation, d'évaluation et de robustesse, dans un projet de 12 semaines à trois ingénieurs.
+Un dossier d'audit réunit quatre documents : facture, bon de commande (PO), bon de réception (GRN) et contrat. Deux options existent pour les PO et GRN : les extraire de PDF, comme les factures, ou les importer sous forme de données structurées. Extraire trois types de documents PDF triplerait le travail d'annotation, d'évaluation et de robustesse, dans un projet de 12 semaines.
 
 ## Décision
 
@@ -23,6 +23,6 @@ Un dossier d'audit réunit quatre documents : facture, bon de commande (PO), bon
 
 ## Conséquences
 
-- L'ingénieur 1 livre un **importeur JSON/CSV** avec messages d'erreur ligne par ligne, en plus de l'extraction des factures.
+- Le module M1 livre un **importeur JSON/CSV** avec messages d'erreur ligne par ligne, en plus de l'extraction des factures.
 - La classification de documents se réduit à facture / contrat / autre ; elle devient « Should have ».
 - Le générateur de données produit les PO/GRN directement en JSON et les factures en PDF, à partir d'une même vérité terrain.

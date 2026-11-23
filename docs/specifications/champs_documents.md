@@ -1,7 +1,7 @@
 # OmniAudit AI : Spécification des champs (Facture, PO, GRN)
 
-Version 1.0 (à valider avec les ingénieurs 2 et 3 lors de la réunion de schémas).
-Responsable : Ingénieur 1 (Document Intelligence).
+Version 1.0 (à figer au Sprint 0 avec les besoins des modules M2 et M3).
+Module : M1 (Document Intelligence).
 
 > **Sources.** Les factures sont extraites de PDF. Les PO et GRN sont **importés en JSON/CSV** (voir ADR-0001). Ils utilisent la même structure (`ExtractedField`) pour que les modules en aval traitent toutes les sources de la même façon, avec `evidence.source = "structured_import"`, `confidence = 1.00` et `evidence.locator` qui indique la ligne CSV ou le chemin JSON d'origine.
 
@@ -186,7 +186,7 @@ Source : import JSON/CSV, comme le PO.
 | V09 | Facture sans `po_number` | Avertissement (le rapprochement ne pourra pas conclure « conforme ») |
 | V10 | Le JSON respecte le schéma Pydantic | Sinon `errors` |
 
-Les tolérances (0.01) sont des valeurs de départ. L'ingénieur 3 définit les tolérances de rapprochement métier.
+Les tolérances (0.01) sont des valeurs de départ. Le module M3 définit les tolérances de rapprochement métier.
 
 ---
 
@@ -249,11 +249,11 @@ Les tolérances (0.01) sont des valeurs de départ. L'ingénieur 3 définit les 
 
 ---
 
-## 8. Points à valider avec l'équipe
+## 8. Points à valider au Sprint 0
 
 1. Langue des documents et devises de départ.
 2. Les clés `po_number` / `grn_number` suffisent-elles pour lier les documents ? (sinon : liaison par fournisseur et référence article)
-3. Format de la preuve (`bbox` en points PDF) acceptable pour l'ingénieur 3 et pour l'interface de revue.
-4. Tolérances de validation arithmétique (V04 à V06) à aligner avec l'ingénieur 3.
+3. Format de la preuve (`bbox` en points PDF) acceptable pour le module M3 et pour l'interface de revue.
+4. Tolérances de validation arithmétique (V04 à V06) à aligner avec le module M3.
 5. Gestion des **taxes par ligne** ou **globales** selon les documents réels.
 6. Champs supplémentaires nécessaires à l'audit (ex. frais de transport, conditions Incoterms).

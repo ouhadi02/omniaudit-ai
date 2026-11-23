@@ -36,9 +36,9 @@ docs(adr): ajouter ADR-0002 sur le choix du LLM
 ## Pull requests
 
 1. Ouvrir la PR vers `main` en remplissant le modèle.
-2. Au moins **une revue** par un autre membre de l'équipe.
+2. La contribution a été **relue** par rapport à sa fiche de tâche et au cahier des charges, et les remarques ont été traitées.
 3. Les tests et la CI doivent passer.
-4. Toute modification d'un **schéma partagé** (`docs/specifications/`) nécessite la revue des trois membres et incrémente `schema_version`.
+4. Toute modification d'un **schéma partagé** (`docs/specifications/`) fait l'objet d'une PR dédiée, vérifie l'impact sur les trois modules et incrémente `schema_version`.
 5. Fusion en *squash merge*, puis suppression de la branche.
 
 ## Définition de « terminé »
