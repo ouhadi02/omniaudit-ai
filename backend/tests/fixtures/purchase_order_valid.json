@@ -1,0 +1,495 @@
+{
+  "schema_version": "1.0",
+  "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+  "case_id": "c0a80101-0000-4000-8000-000000000001",
+  "document_type": "purchase_order",
+  "type_confidence": "1.00",
+  "file_name": "bon_commande_PO-7781.json",
+  "file_sha256": "a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a",
+  "page_count": 1,
+  "pdf_kind": "native",
+  "language": "fr",
+  "processed_at": "2026-10-20T08:00:00Z",
+  "pipeline_version": "import-0.1.0",
+  "data": {
+    "po_number": {
+      "value": "PO-7781",
+      "raw_text": "PO-7781",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.po_number"
+      }
+    },
+    "po_date": {
+      "value": "2026-10-20",
+      "raw_text": "2026-10-20",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.po_date"
+      }
+    },
+    "supplier": {
+      "name": {
+        "value": "Atlas Fournitures S.A.R.L.",
+        "raw_text": "Atlas Fournitures S.A.R.L.",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.name"
+        }
+      },
+      "normalized_name": "atlas fournitures",
+      "tax_id": {
+        "value": "001234567000089",
+        "raw_text": "001234567000089",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.tax_id"
+        }
+      },
+      "address": {
+        "value": "12 Rue des Orangers, Casablanca",
+        "raw_text": "12 Rue des Orangers, Casablanca",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.address"
+        }
+      },
+      "country": {
+        "value": "MA",
+        "raw_text": "MA",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.country"
+        }
+      },
+      "iban": {
+        "value": "MA64011519000001205000534921",
+        "raw_text": "MA64011519000001205000534921",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.iban"
+        }
+      }
+    },
+    "buyer": {
+      "name": {
+        "value": "Maroc Distribution Services SA",
+        "raw_text": "Maroc Distribution Services SA",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.buyer.name"
+        }
+      },
+      "normalized_name": "maroc distribution services",
+      "tax_id": {
+        "value": "002345678000012",
+        "raw_text": "002345678000012",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.buyer.tax_id"
+        }
+      },
+      "address": {
+        "value": "45 Boulevard Zerktouni, Casablanca",
+        "raw_text": "45 Boulevard Zerktouni, Casablanca",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.buyer.address"
+        }
+      },
+      "country": {
+        "value": "MA",
+        "raw_text": "MA",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.buyer.country"
+        }
+      },
+      "iban": null
+    },
+    "currency": {
+      "value": "MAD",
+      "raw_text": "MAD",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.currency"
+      }
+    },
+    "line_items": [
+      {
+        "line_number": 1,
+        "item_reference": {
+          "value": "ART-001",
+          "raw_text": "ART-001",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].item_reference"
+          }
+        },
+        "description": {
+          "value": "Papier A4 80g (ramette)",
+          "raw_text": "Papier A4 80g (ramette)",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].description"
+          }
+        },
+        "quantity": {
+          "value": "100.000",
+          "raw_text": "100.000",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].quantity"
+          }
+        },
+        "unit": {
+          "value": "PCE",
+          "raw_text": "PCE",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].unit"
+          }
+        },
+        "unit_price": {
+          "value": "32.5000",
+          "raw_text": "32.5000",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].unit_price"
+          }
+        },
+        "line_total": {
+          "value": "3250.00",
+          "raw_text": "3250.00",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].line_total"
+          }
+        },
+        "discount_rate": null,
+        "discount_amount": null,
+        "tax_rate": {
+          "value": "20.00",
+          "raw_text": "20.00",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].tax_rate"
+          }
+        }
+      },
+      {
+        "line_number": 2,
+        "item_reference": {
+          "value": "ART-002",
+          "raw_text": "ART-002",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].item_reference"
+          }
+        },
+        "description": {
+          "value": "Classeur à levier A4",
+          "raw_text": "Classeur à levier A4",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].description"
+          }
+        },
+        "quantity": {
+          "value": "40.000",
+          "raw_text": "40.000",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].quantity"
+          }
+        },
+        "unit": {
+          "value": "PCE",
+          "raw_text": "PCE",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].unit"
+          }
+        },
+        "unit_price": {
+          "value": "12.5000",
+          "raw_text": "12.5000",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].unit_price"
+          }
+        },
+        "line_total": {
+          "value": "500.00",
+          "raw_text": "500.00",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].line_total"
+          }
+        },
+        "discount_rate": null,
+        "discount_amount": null,
+        "tax_rate": {
+          "value": "10.00",
+          "raw_text": "10.00",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].tax_rate"
+          }
+        }
+      }
+    ],
+    "totals": {
+      "subtotal": {
+        "value": "3750.00",
+        "raw_text": "3750.00",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.totals.subtotal"
+        }
+      },
+      "tax_total": {
+        "value": "700.00",
+        "raw_text": "700.00",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.totals.tax_total"
+        }
+      },
+      "total_excl_tax": {
+        "value": "3750.00",
+        "raw_text": "3750.00",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.totals.total_excl_tax"
+        }
+      },
+      "total_incl_tax": {
+        "value": "4450.00",
+        "raw_text": "4450.00",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.totals.total_incl_tax"
+        }
+      },
+      "global_discount": null,
+      "shipping_cost": null,
+      "tax_breakdown": [
+        {
+          "rate": "20.00",
+          "base": "3250.00",
+          "amount": "650.00"
+        },
+        {
+          "rate": "10.00",
+          "base": "500.00",
+          "amount": "50.00"
+        }
+      ]
+    },
+    "expected_delivery_date": {
+      "value": "2026-10-30",
+      "raw_text": "2026-10-30",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.expected_delivery_date"
+      }
+    },
+    "delivery_address": {
+      "value": "Entrepôt central, Zone industrielle, Casablanca",
+      "raw_text": "Entrepôt central, Zone industrielle, Casablanca",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.delivery_address"
+      }
+    },
+    "payment_terms": {
+      "value": "30 jours fin de mois",
+      "raw_text": "30 jours fin de mois",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.payment_terms"
+      }
+    },
+    "contract_reference": {
+      "value": "CT-2026-015",
+      "raw_text": "CT-2026-015",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.contract_reference"
+      }
+    }
+  },
+  "warnings": [],
+  "errors": []
+}
