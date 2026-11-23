@@ -21,6 +21,7 @@ build/
 # Données et modèles locaux (ne jamais versionner de vrais documents)
 data/raw/
 data/private/
+data/synthetic/
 models/
 *.gguf
 minio-data/
