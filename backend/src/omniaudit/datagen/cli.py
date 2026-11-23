@@ -2,12 +2,15 @@
 
 import argparse
 import sys
+from collections import Counter
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from omniaudit.datagen.generator import compute_statistics, generate_dataset
+from omniaudit.datagen.invoice_pdf import LAYOUTS, select_layout
 from omniaudit.datagen.models import ANOMALY_TYPES, AnomalyType
 from omniaudit.datagen.writer import write_dataset
+from omniaudit.shared.schemas import Invoice
 
 
 def _positive_int(text: str) -> int:
@@ -77,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--overwrite", action="store_true", help="remplacer les scénarios existants du dossier"
     )
+    parser.add_argument("--no-pdf", action="store_true", help="ne pas générer les PDF des factures")
     args = parser.parse_args(argv)
     scenarios = generate_dataset(
         args.seed, args.count, clean_ratio=args.clean_ratio, anomaly_types=args.types
@@ -88,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             overwrite=args.overwrite,
             clean_ratio=args.clean_ratio,
             anomaly_types=args.types,
+            render_pdf=not args.no_pdf,
         )
     except FileExistsError as error:
         print(f"Erreur : {error}", file=sys.stderr)
@@ -98,4 +103,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Avec anomalie : {stats.anomalous}")
     for name, number in stats.by_type.items():
         print(f"  {name} : {number}")
+    if not args.no_pdf:
+        counts = Counter(
+            select_layout(s.invoice.data) for s in scenarios if isinstance(s.invoice.data, Invoice)
+        )
+        print("Mises en page des factures :")
+        for layout in LAYOUTS:
+            print(f"  {layout} : {counts[layout]}")
     return 0

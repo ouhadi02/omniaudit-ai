@@ -35,7 +35,7 @@ def test_public_names() -> None:
     ):
         assert hasattr(datagen, name)
         assert name in datagen.__all__
-    assert GENERATOR_VERSION == "datagen-0.2.0"
+    assert GENERATOR_VERSION == "datagen-0.3.0"
     assert "DatasetStatistics" in datagen.__all__ and "compute_statistics" in datagen.__all__
 
 
