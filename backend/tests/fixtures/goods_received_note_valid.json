@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+  "case_id": "c0a80101-0000-4000-8000-000000000001",
+  "document_type": "goods_received_note",
+  "type_confidence": "1.00",
+  "file_name": "bon_reception_GRN-3305.json",
+  "file_sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+  "page_count": 1,
+  "pdf_kind": "native",
+  "language": "fr",
+  "processed_at": "2026-10-31T16:30:00Z",
+  "pipeline_version": "import-0.1.0",
+  "data": {
+    "grn_number": {
+      "value": "GRN-3305",
+      "raw_text": "GRN-3305",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.grn_number"
+      }
+    },
+    "grn_date": {
+      "value": "2026-10-31",
+      "raw_text": "2026-10-31",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.grn_date"
+      }
+    },
+    "po_number": {
+      "value": "PO-7781",
+      "raw_text": "PO-7781",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.po_number"
+      }
+    },
+    "supplier": {
+      "name": {
+        "value": "Atlas Fournitures S.A.R.L.",
+        "raw_text": "Atlas Fournitures S.A.R.L.",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.name"
+        }
+      },
+      "normalized_name": "atlas fournitures",
+      "tax_id": {
+        "value": "001234567000089",
+        "raw_text": "001234567000089",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.tax_id"
+        }
+      },
+      "address": {
+        "value": "12 Rue des Orangers, Casablanca",
+        "raw_text": "12 Rue des Orangers, Casablanca",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.address"
+        }
+      },
+      "country": {
+        "value": "MA",
+        "raw_text": "MA",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.country"
+        }
+      },
+      "iban": {
+        "value": "MA64011519000001205000534921",
+        "raw_text": "MA64011519000001205000534921",
+        "confidence": "1.00",
+        "status": "ok",
+        "evidence": {
+          "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+          "page": null,
+          "bbox": null,
+          "source": "structured_import",
+          "locator": "$.supplier.iban"
+        }
+      }
+    },
+    "line_items": [
+      {
+        "line_number": 1,
+        "item_reference": {
+          "value": "ART-001",
+          "raw_text": "ART-001",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].item_reference"
+          }
+        },
+        "description": {
+          "value": "Papier A4 80g (ramette)",
+          "raw_text": "Papier A4 80g (ramette)",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].description"
+          }
+        },
+        "quantity": {
+          "value": "100.000",
+          "raw_text": "100.000",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].quantity"
+          }
+        },
+        "unit": {
+          "value": "PCE",
+          "raw_text": "PCE",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[0].unit"
+          }
+        },
+        "quantity_rejected": null,
+        "condition": null
+      },
+      {
+        "line_number": 2,
+        "item_reference": {
+          "value": "ART-002",
+          "raw_text": "ART-002",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].item_reference"
+          }
+        },
+        "description": {
+          "value": "Classeur à levier A4",
+          "raw_text": "Classeur à levier A4",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].description"
+          }
+        },
+        "quantity": {
+          "value": "40.000",
+          "raw_text": "40.000",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].quantity"
+          }
+        },
+        "unit": {
+          "value": "PCE",
+          "raw_text": "PCE",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].unit"
+          }
+        },
+        "quantity_rejected": {
+          "value": "2.000",
+          "raw_text": "2.000",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].quantity_rejected"
+          }
+        },
+        "condition": {
+          "value": "damaged",
+          "raw_text": "damaged",
+          "confidence": "1.00",
+          "status": "ok",
+          "evidence": {
+            "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+            "page": null,
+            "bbox": null,
+            "source": "structured_import",
+            "locator": "$.line_items[1].condition"
+          }
+        }
+      }
+    ],
+    "received_by": {
+      "value": "Magasinier A",
+      "raw_text": "Magasinier A",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.received_by"
+      }
+    },
+    "delivery_note_number": {
+      "value": "BL-55120",
+      "raw_text": "BL-55120",
+      "confidence": "1.00",
+      "status": "ok",
+      "evidence": {
+        "document_id": "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b",
+        "page": null,
+        "bbox": null,
+        "source": "structured_import",
+        "locator": "$.delivery_note_number"
+      }
+    }
+  },
+  "warnings": [],
+  "errors": []
+}
