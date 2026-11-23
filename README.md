@@ -75,13 +75,17 @@ Les répertoires de code (`backend/`, `frontend/`, `workers/`, `evaluation/`) so
 | Sprint 4 | W9–W10 | Revue humaine, sécurité, masquage des données personnelles |
 | Sprint 5 | W11–W12 | Évaluation complète, recette, documentation, démonstration |
 
-## Équipe
+## Modules
 
-| Rôle | Responsabilités |
+| Module | Responsabilités |
 |---|---|
-| Document Intelligence | Import, extraction PDF/OCR, ancrage des champs, masquage des données personnelles, visualiseur PDF |
-| Contrats et LLM | RAG contractuel, recherche hybride, analyse des clauses, banc d'essai des modèles, sécurité des prompts |
-| Audit et orchestration | Rapprochement, règles et sévérité, workflow des agents, rapport, revue humaine, journal |
+| M1 : Document Intelligence | Import, extraction PDF/OCR, ancrage des champs, masquage des données personnelles, visualiseur PDF |
+| M2 : Contrats et LLM | RAG contractuel, recherche hybride, analyse des clauses, banc d'essai des modèles, sécurité des prompts |
+| M3 : Audit et orchestration | Rapprochement, règles et sévérité, workflow des agents, rapport, revue humaine, journal |
+
+## Auteure
+
+Ouhadi Chaimae, élève ingénieure en intelligence artificielle.
 
 ## Statut
 

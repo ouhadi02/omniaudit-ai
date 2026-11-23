@@ -2,7 +2,7 @@
 
 - **Statut :** proposé | accepté | remplacé par ADR-YYYY
 - **Date :** AAAA-MM-JJ
-- **Décideurs :**
+- **Décideur :**
 
 ## Contexte
 
@@ -19,4 +19,4 @@ Ce qui est retenu, en une ou deux phrases.
 
 ## Conséquences
 
-Ce que cela change pour l'équipe et pour le code.
+Ce que cela change pour les modules et pour le code.
