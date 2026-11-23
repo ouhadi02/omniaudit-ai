@@ -35,7 +35,8 @@ def test_public_names() -> None:
     ):
         assert hasattr(datagen, name)
         assert name in datagen.__all__
-    assert GENERATOR_VERSION == "datagen-0.1.0"
+    assert GENERATOR_VERSION == "datagen-0.2.0"
+    assert "DatasetStatistics" in datagen.__all__ and "compute_statistics" in datagen.__all__
 
 
 def test_anomaly_types_order() -> None:
@@ -107,7 +108,7 @@ def test_anomaly_label_rejects_unknown_type_and_bad_line() -> None:
 def test_scenario_rejects_inconsistent_clean_flag() -> None:
     """AC6: ``is_clean=True`` with anomalies is refused, and so is the opposite."""
     scenario = generate_scenario(42, 1)
-    label = AnomalyLabel(type="duplicate", document="invoice", description="Doublon")
+    label = AnomalyLabel(type="wrong_vat", document="invoice", description="TVA")
     data = scenario.model_dump()
     data["anomalies"] = [label.model_dump()]
     with pytest.raises(ValidationError):

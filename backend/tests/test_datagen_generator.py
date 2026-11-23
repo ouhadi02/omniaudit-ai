@@ -20,13 +20,24 @@ CENT = Decimal("0.01")
 
 @pytest.fixture(scope="module")
 def dataset() -> list[Scenario]:
-    """Fifty scenarios of seed 42."""
+    """Fifty clean scenarios of seed 42."""
+    return generate_dataset(42, 50, clean_ratio=Decimal(1))
+
+
+@pytest.fixture(scope="module")
+def mixed() -> list[Scenario]:
+    """Fifty scenarios of seed 42 with the default clean ratio and every anomaly type."""
     return generate_dataset(42, 50)
 
 
 def _all_documents(scenario: Scenario) -> list[ExtractedDocument]:
-    """The purchase order, the goods received notes and the invoice."""
-    return [scenario.purchase_order, *scenario.goods_received_notes, scenario.invoice]
+    """The purchase order, the goods received notes, the invoice and the prior invoices."""
+    return [
+        scenario.purchase_order,
+        *scenario.goods_received_notes,
+        scenario.invoice,
+        *scenario.prior_invoices,
+    ]
 
 
 def test_determinism_and_seed() -> None:
@@ -44,9 +55,9 @@ def test_count_must_be_positive() -> None:
         generate_scenario(42, 0)
 
 
-def test_documents_pass_validation(dataset: list[Scenario]) -> None:
-    """AC3: V01-V10 find nothing, and the scenario round-trips through JSON."""
-    for scenario in dataset:
+def test_documents_pass_validation(mixed: list[Scenario]) -> None:
+    """AC3: V01-V10 find nothing, even with anomalies, and the scenario round-trips."""
+    for scenario in mixed:
         for document in _all_documents(scenario):
             result = validate_document(document)
             assert result.issues == []
@@ -183,15 +194,16 @@ def test_discount_in_demo_dataset() -> None:
     """A 20-case dataset of seed 42 contains a discounted line."""
     found = any(
         line.discount_rate is not None
-        for scenario in generate_dataset(42, 20)
+        for scenario in generate_dataset(42, 20, clean_ratio=Decimal(1))
         for line in (scenario.invoice.data.line_items if scenario.invoice.data else [])
     )
     assert found
 
 
 def test_all_clean(dataset: list[Scenario]) -> None:
-    """AC6: no anomaly is produced by this version."""
-    assert all(s.is_clean and s.anomalies == [] for s in dataset)
+    """A clean ratio of 1 produces only clean scenarios, equal to the single-case generator."""
+    assert all(s.is_clean and s.anomalies == [] and s.prior_invoices == [] for s in dataset)
+    assert dataset == [generate_scenario(42, i) for i in range(1, 51)]
 
 
 def test_envelope_and_locators(dataset: list[Scenario]) -> None:
@@ -229,9 +241,9 @@ def _evidences(node: object) -> list[dict[str, str]]:
     return found
 
 
-def test_no_float_in_json(dataset: list[Scenario]) -> None:
+def test_no_float_in_json(mixed: list[Scenario]) -> None:
     """AC7: amounts, quantities and rates are written as decimal strings."""
-    for scenario in dataset[:10]:
+    for scenario in mixed[:10]:
         text = scenario.model_dump_json()
         assert not re.search(r'":\s*-?\d+\.\d+[,}\]]', text)
         assert re.search(r'"quantity":\s*\{"value":"\d+\.\d{3}"', text)
