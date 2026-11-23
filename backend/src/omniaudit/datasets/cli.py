@@ -1,9 +1,20 @@
-"""Command line of the datasets package: ``python -m omniaudit.datasets list|fetch|verify``."""
+"""Command line of the datasets package.
+
+``python -m omniaudit.datasets list|fetch|verify|convert|stats``.
+"""
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
+from omniaudit.datasets.adapters import (
+    ADAPTERS,
+    compute_stats,
+    format_stats,
+    read_converted,
+    write_converted,
+)
 from omniaudit.datasets.download import (
     DEFAULT_TIMEOUT,
     Opener,
@@ -11,6 +22,7 @@ from omniaudit.datasets.download import (
     default_root,
     default_token_file,
     fetch_dataset,
+    find_repo_root,
     format_size,
     local_status,
     read_token,
@@ -59,6 +71,19 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     verify = commands.add_parser("verify", help="recalcule les empreintes des fichiers locaux")
     add_selection(verify)
+
+    def add_conversion(sub: argparse.ArgumentParser) -> None:
+        sub.add_argument("names", nargs="+", metavar="nom", help="jeu(x) de données concerné(s)")
+        sub.add_argument("--root", type=Path, help="dossier des données brutes (défaut : data/raw)")
+        sub.add_argument(
+            "--out", type=Path, help="dossier des données converties (défaut : data/processed)"
+        )
+
+    convert = commands.add_parser("convert", help="convertit des jeux au format de vérité terrain")
+    add_conversion(convert)
+    stats = commands.add_parser("stats", help="statistiques des jeux convertis")
+    add_conversion(stats)
+    stats.add_argument("--json", action="store_true", help="affiche les statistiques en JSON")
     return parser
 
 
@@ -150,6 +175,61 @@ def _command_verify(registry: Registry, args: argparse.Namespace, root: Path) ->
     return code
 
 
+def _default_out() -> Path | None:
+    """Default converted data folder ``<repo>/data/processed``, or ``None`` outside a repository."""
+    repo = find_repo_root()
+    return None if repo is None else repo / "data" / "processed"
+
+
+def _command_convert(registry: Registry, args: argparse.Namespace, root: Path, out: Path) -> int:
+    """Convert the named datasets with their adapter and write the output."""
+    entries = [registry.get(name) for name in dict.fromkeys(args.names)]
+    for entry in entries:
+        if entry.name not in ADAPTERS:
+            print(
+                f"Aucun adaptateur pour {entry.name} (prévu : T-D2b, T-D3, T-D4, T-D5).",
+                file=sys.stderr,
+            )
+            return EXIT_USAGE
+    for entry in entries:
+        try:
+            documents, manifest = ADAPTERS[entry.name](
+                root / entry.name,
+                dataset_version=entry.version,
+                registry_version=registry.registry_version,
+            )
+            folder = write_converted(out, documents, manifest)
+        except DatasetError as error:
+            print(f"Erreur : {error}", file=sys.stderr)
+            return EXIT_ERROR
+        print(f"{entry.name} : {manifest.document_count} document(s) écrits dans {folder}")
+        for split, ids in manifest.splits.items():
+            print(f"  partition {split} : {len(ids)} document(s)")
+        if manifest.incomplete_documents:
+            print(f"  documents incomplets ignorés : {len(manifest.incomplete_documents)}")
+        print(f"  avertissements : {manifest.warning_count}")
+    return EXIT_OK
+
+
+def _command_stats(registry: Registry, args: argparse.Namespace, out: Path) -> int:
+    """Print the statistics of converted datasets (text, or one JSON object with ``--json``)."""
+    entries = [registry.get(name) for name in dict.fromkeys(args.names)]
+    results: dict[str, dict] = {}
+    for entry in entries:
+        try:
+            manifest, documents = read_converted(out, entry.name)
+        except DatasetError as error:
+            print(f"Erreur : {error}", file=sys.stderr)
+            return EXIT_ERROR
+        results[entry.name] = compute_stats(manifest, documents)
+    if args.json:
+        print(json.dumps(results, indent=2, sort_keys=True, ensure_ascii=False))
+    else:
+        for stats in results.values():
+            print("\n".join(format_stats(stats)))
+    return EXIT_OK
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -171,6 +251,13 @@ def main(
             return _command_list(registry, root)
         if root is None:
             raise ValueError("dossier des données introuvable : indiquez --root")
+        if args.command in ("convert", "stats"):
+            out = args.out if args.out is not None else _default_out()
+            if out is None:
+                raise ValueError("dossier des données converties introuvable : indiquez --out")
+            if args.command == "convert":
+                return _command_convert(registry, args, root, out)
+            return _command_stats(registry, args, out)
         if args.command == "fetch":
             return _command_fetch(registry, args, root, opener)
         return _command_verify(registry, args, root)

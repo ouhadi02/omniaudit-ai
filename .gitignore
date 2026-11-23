@@ -20,6 +20,7 @@ build/
 
 # Données et modèles locaux (ne jamais versionner de vrais documents)
 data/raw/
+data/processed/
 data/private/
 data/synthetic/
 models/
