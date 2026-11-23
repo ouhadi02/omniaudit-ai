@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "omniaudit"
+dynamic = ["version"]
+description = "Audit local des factures fournisseurs : rapprochement à trois voies et analyse contractuelle"
+readme = "README.md"
+authors = [{ name = "Ouhadi Chaimae" }]
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "pydantic>=2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx2>=2", "ruff>=0.6"]
+
+[tool.hatch.version]
+path = "src/omniaudit/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/omniaudit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error"]
