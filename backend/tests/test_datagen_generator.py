@@ -252,7 +252,7 @@ def test_no_float_in_json(mixed: list[Scenario]) -> None:
 def test_source_avoids_global_randomness() -> None:
     """AC7: the generator never uses global random state, uuid4 or the wall clock."""
     package = Path(datagen.__file__).parent
-    for path in package.glob("*.py"):
+    for path in package.rglob("*.py"):
         source = path.read_text(encoding="utf-8")
         assert "uuid4" not in source, path.name
         assert "datetime.now" not in source and "utcnow" not in source, path.name

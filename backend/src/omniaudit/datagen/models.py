@@ -9,7 +9,7 @@ from pydantic import ConfigDict, Field, PlainSerializer, PlainValidator, model_v
 
 from omniaudit.shared.schemas import DecimalValue, ExtractedDocument, SchemaModel
 
-GENERATOR_VERSION = "datagen-0.2.0"
+GENERATOR_VERSION = "datagen-0.3.0"
 """Version written in manifests and as ``pipeline_version`` of generated documents."""
 
 AnomalyType = Literal[
