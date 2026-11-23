@@ -9,7 +9,7 @@ description = "Audit local des factures fournisseurs : rapprochement à trois vo
 readme = "README.md"
 authors = [{ name = "Ouhadi Chaimae" }]
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "pydantic>=2", "reportlab>=4.2"]
+dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "pydantic>=2", "reportlab>=4.2", "pillow>=10"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx2>=2", "ruff>=0.6", "pymupdf>=1.24"]

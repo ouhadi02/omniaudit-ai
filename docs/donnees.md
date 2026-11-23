@@ -34,6 +34,46 @@ Codes de sortie : `0` succès ; `1` écart d'empreinte, erreur de téléchargeme
 
 Chaque dossier `data/raw/<nom>/` contient un fichier `.fetch.json` (version du registre, version du jeu, nom, empreinte et taille de chaque fichier, URL avec le jeton masqué). Les archives sont extraites en refusant les chemins absolus, les composants `..`, les liens et les fichiers spéciaux.
 
+## Conversion vers le format commun
+
+Chaque jeu de documents réels est converti par un adaptateur vers **un format de vérité terrain unique** (`omniaudit.datasets.groundtruth`, version `1.0`). Un document converti décrit une page : son identité et sa partition, la référence de l'image et sa taille, les mots OCR avec leurs boîtes en pixels, les champs clés rangés selon leur chemin dans le schéma `Invoice` partagé, et les lignes d'articles (vides tant que le jeu ne les annote pas). Les résultats sont écrits dans `data/processed/<jeu>/` (`manifest.json` et `documents/<id>.json`), dossier **jamais versionné**.
+
+| Champ de `RealDocumentTruth` | Contenu |
+|---|---|
+| `format_version`, `dataset`, `dataset_version` | version du format (`1.0`), nom et version du jeu dans le registre |
+| `doc_id` | identifiant stable du document (nom de fichier du jeu) |
+| `split`, `split_origin` | `train`, `validation`, `test` ou `dev` ; `official` (partition du jeu) ou `seeded` (découpage par graine) |
+| `language` | code ISO 639-1 |
+| `image`, `image_width`, `image_height` | chemin de l'image relatif à `data/raw/<jeu>/` (séparateur `/`, sans `..`) et taille en pixels |
+| `words` | mots OCR : `text` et `bbox` = `[x0, y0, x1, y1]` en pixels, origine en haut à gauche |
+| `fields` | les douze champs clés (`invoice_number`, `invoice_date`, `due_date`, `supplier.name`, `supplier.address`, `supplier.tax_id`, `buyer.name`, `currency`, `totals.subtotal`, `totals.tax_total`, `totals.total_excl_tax`, `totals.total_incl_tax`), chacun avec `value` (forme normalisée), `raw_text` (annotation d'origine), `status` et `warning` |
+| `line_items` | lignes d'articles (`description`, `quantity`, `unit_price`, `line_total`, chacun avec les mêmes statuts) |
+| `warnings` | avertissements du document, en français |
+
+Les dates sont au format `AAAA-MM-JJ`, les montants sont des chaînes décimales, les devises des codes ISO 4217. Chaque champ a l'un des quatre statuts suivants :
+
+| Statut | Sens |
+|---|---|
+| `ok` | le jeu annote ce champ pour ce document et la valeur a été normalisée |
+| `missing` | le jeu annote ce champ en général, mais il est absent ou vide pour ce document |
+| `invalid` | une annotation existe mais ne peut pas être normalisée : `value` est nul, `raw_text` est conservé et `warning` explique la cause |
+| `not_annotated` | le jeu n'annote jamais ce champ : la valeur n'est pas inventée |
+
+Commandes (depuis la racine du dépôt) :
+
+```powershell
+backend\.venv\Scripts\python -m omniaudit.datasets convert sroie
+backend\.venv\Scripts\python -m omniaudit.datasets stats sroie
+backend\.venv\Scripts\python -m omniaudit.datasets stats sroie --json
+```
+
+| Commande | Effet |
+|---|---|
+| `convert <nom>... [--root DIR] [--out DIR]` | Convertit les jeux nommés (seul `sroie` a un adaptateur pour l'instant) et réécrit entièrement `<out>/<nom>/` (défaut `data/processed`). Les fichiers d'une exécution précédente ne survivent pas ; deux exécutions donnent des fichiers identiques octet pour octet. |
+| `stats <nom>... [--root DIR] [--out DIR] [--json]` | Lit la conversion et affiche, par partition, le nombre de documents, les documents incomplets, les mots par document (minimum, médiane, maximum) et, pour chaque champ clé, le nombre de `ok`, `missing`, `invalid` et `not_annotated`. `--json` donne les mêmes statistiques en un objet JSON. |
+
+Codes de sortie : `0` succès ; `1` données absentes ou illisibles (lancer `fetch` ou `convert` d'abord) ; `2` erreur d'usage (jeu inconnu, jeu sans adaptateur). Aucune des deux commandes n'accède au réseau.
+
 ## Procédure du jeton DocILE
 
 DocILE n'est pas librement téléchargeable : l'accès est accordé sur demande.
@@ -59,6 +99,20 @@ Sans jeton, la commande affiche « Jeton DocILE absent : déposez-le dans data/p
 - **Usage dans le projet :** E1 et E5, mesure de l'OCR (CER, WER) et des champs clés sur reçus numérisés (total SROIE vers `total_ttc`).
 - **Taille et empreinte :** 1 fichier, 294 236 982 octets (280,6 Mio). SHA-256 : `48563eb9472b5774512aaca716d789f29ef407fb19fe47a4771e8646abb9593a`. Extraite : 1 980 fichiers.
 - **Limites connues :** reçus malaisiens en anglais, un seul type de document ; pas de lignes d'articles dans les champs clés ; partition de test absente du miroir.
+- **Correspondance des champs (adaptateur `sroie`, format commun) :**
+
+| Clé SROIE | Chemin partagé | Type |
+|---|---|---|
+| `company` | `supplier.name` | texte |
+| `address` | `supplier.address` | texte |
+| `date` | `invoice_date` | date |
+| `total` | `totals.total_incl_tax` | décimal |
+| aucune | tous les autres champs clés (dont `currency`) | `not_annotated` |
+
+  Une clé absente ou vide donne `missing`. Une clé inconnue du JSON est signalée dans les avertissements du document. La devise n'est pas annotée par le jeu (les reçus sont en MYR) : elle n'est pas inventée. Les mots viennent de `box/` (`x1,y1,...,x4,y4,texte`, le texte pouvant contenir des virgules) ; la boîte est l'enveloppe des quatre points, ramenée dans l'image, une boîte dégénérée étant élargie à 1 pixel. Une ligne mal formée est ignorée avec l'avertissement « ligne N ignorée : cause ».
+- **Normalisation :** texte : espaces internes réduits à un seul, casse conservée. Date : `jj/mm/aaaa`, `jj/mm/aa`, `jj-mm-aaaa`, `jj-mm-aa`, `jj.mm.aaaa`, `aaaa/mm/jj`, `aaaa-mm-jj`, `aaaammjj`, `jj MMM aaaa`, `jj MMM aa`, `jj-MMM-aaaa` (mois anglais abrégés, casse libre) ; lecture jour d'abord, années à deux chiffres lues `20aa` ; une date inexistante, illisible ou multiple est `invalid`, jamais devinée. Montant : marqueurs de devise et lettres autour du nombre retirés (`RM`, `$`), virgule de milliers supprimée (`1,234.50` donne `1234.50`), virgule décimale acceptée (`9,50` donne `9.50`) ; négatif ou illisible : `invalid`.
+- **Découpage :** le miroir ne contient que les 626 reçus d'entraînement. L'adaptateur trie les identifiants, les mélange avec `random.Random(20261123)` et réserve `arrondi_demi_supérieur(626 × 0,20)` = 125 reçus au test ; les 501 autres sont en développement (`dev`). Graine, ratio et listes d'identifiants sont enregistrés dans `manifest.json`. Le jeu de test ne sert jamais à régler des seuils.
+- **Statistiques mesurées (626 documents, 0 incomplet, 0 avertissement) :** mots par document : minimum 18, médiane 50, maximum 153. `supplier.name` : 626 `ok`. `supplier.address` : 625 `ok`, 1 `missing`. `invoice_date` : 622 `ok`, 4 `invalid` (0,64 %, tous dans `dev`) : deux dates au format mois/jour, une date `jjmmaaaa` sans séparateur, une date de forme `MMM j, aaaa`. `totals.total_incl_tax` : 624 `ok`, 1 `missing` (valeur vide), 1 `invalid` (montant négatif). Tous les autres champs clés sont `not_annotated`.
 
 ### CORD v2, reçus photographiés
 
