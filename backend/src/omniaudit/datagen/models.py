@@ -9,7 +9,7 @@ from pydantic import ConfigDict, Field, PlainSerializer, PlainValidator, model_v
 
 from omniaudit.shared.schemas import DecimalValue, ExtractedDocument, SchemaModel
 
-GENERATOR_VERSION = "datagen-0.1.0"
+GENERATOR_VERSION = "datagen-0.2.0"
 """Version written in manifests and as ``pipeline_version`` of generated documents."""
 
 AnomalyType = Literal[
@@ -69,7 +69,7 @@ class GroundTruthModel(SchemaModel):
 
 
 class AnomalyLabel(GroundTruthModel):
-    """Label of one injected anomaly (produced by the anomaly injection, not by this version)."""
+    """Label of one injected anomaly: where the discrepancy is and what was expected."""
 
     type: AnomalyType
     document: Literal["invoice", "purchase_order", "goods_received_note"]
@@ -138,12 +138,25 @@ class Scenario(GroundTruthModel):
     purchase_order: ExtractedDocument
     goods_received_notes: Annotated[list[ExtractedDocument], Field(min_length=1, max_length=3)]
     invoice: ExtractedDocument
+    prior_invoices: list[ExtractedDocument] = []
 
     @model_validator(mode="after")
     def _check_coherence(self) -> Self:
-        """Check the clean flag, the document types and the shared case identifier."""
+        """Check the clean flag, the document types, the case identifier and prior invoices."""
         if self.is_clean != (len(self.anomalies) == 0):
             raise ValueError("is_clean doit valoir True si et seulement si anomalies est vide")
+        if not self.is_clean and len(self.anomalies) != 1:
+            raise ValueError("un scénario non conforme porte exactement une anomalie")
+        is_duplicate = bool(self.anomalies) and self.anomalies[0].type == "duplicate"
+        if is_duplicate != bool(self.prior_invoices):
+            raise ValueError("prior_invoices doit être non vide si et seulement si doublon")
+        for prior in self.prior_invoices:
+            if prior.document_type != "invoice":
+                raise ValueError("une facture antérieure doit être de type invoice")
+            if prior.case_id == self.case_id:
+                raise ValueError("une facture antérieure appartient à un autre dossier")
+            if prior.document_id == self.invoice.document_id:
+                raise ValueError("une facture antérieure a son propre document_id")
         slots = [
             ("purchase_order", [self.purchase_order]),
             ("goods_received_note", self.goods_received_notes),
@@ -155,4 +168,26 @@ class Scenario(GroundTruthModel):
                     raise ValueError(f"type de document attendu : {expected_type}")
                 if document.case_id != self.case_id:
                     raise ValueError("case_id d'un document différent de celui du scénario")
+        return self
+
+
+class DatasetStatistics(GroundTruthModel):
+    """Counts of a dataset: clean and anomalous scenarios, and anomalies per type."""
+
+    total: Annotated[int, Field(ge=0)]
+    clean: Annotated[int, Field(ge=0)]
+    anomalous: Annotated[int, Field(ge=0)]
+    by_type: dict[AnomalyType, int]
+
+    @model_validator(mode="after")
+    def _check_counts(self) -> Self:
+        """Check the totals and that every anomaly type is present, in specification order."""
+        if self.clean + self.anomalous != self.total:
+            raise ValueError("clean + anomalous doit être égal à total")
+        if tuple(self.by_type) != ANOMALY_TYPES:
+            raise ValueError(
+                "by_type doit contenir les huit types, dans l'ordre de la spécification"
+            )
+        if sum(self.by_type.values()) != self.anomalous:
+            raise ValueError("la somme de by_type doit être égale à anomalous")
         return self
