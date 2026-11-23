@@ -18,6 +18,7 @@ from omniaudit.datasets.registry import DatasetError
 MANIFEST_NAME = "manifest.json"
 DOCUMENTS_DIR = "documents"
 _STATUSES = ("ok", "missing", "invalid", "not_annotated")
+_LINE_COLUMNS = ("description", "quantity", "unit_price", "line_total")
 
 
 class OutputError(DatasetError):
@@ -104,6 +105,15 @@ def compute_stats(
     for document in documents:
         for path, truth in document.fields.items():
             fields[path][document.split][truth.status] += 1
+    line_counts = sorted(len(document.line_items) for document in documents)
+    columns: dict[str, dict[str, dict[str, int]]] = {
+        column: {split: dict.fromkeys(_STATUSES, 0) for split in split_names}
+        for column in _LINE_COLUMNS
+    }
+    for document in documents:
+        for line in document.line_items:
+            for column in _LINE_COLUMNS:
+                columns[column][document.split][getattr(line, column).status] += 1
     return {
         "dataset": manifest.dataset,
         "dataset_version": manifest.dataset_version,
@@ -121,6 +131,15 @@ def compute_stats(
             "max": words[-1] if words else 0,
         },
         "fields": fields,
+        "line_items": {
+            "per_document": {
+                "min": line_counts[0] if line_counts else 0,
+                "median": statistics.median_low(line_counts) if line_counts else 0,
+                "max": line_counts[-1] if line_counts else 0,
+            },
+            "total": sum(line_counts),
+            "columns": columns,
+        },
     }
 
 
@@ -149,4 +168,17 @@ def format_stats(stats: dict[str, Any]) -> list[str]:
             for split, counts in per_split.items()
         )
         lines.append(f"    {path:<24} {cells}")
+    items = stats["line_items"]
+    per_document = items["per_document"]
+    lines.append(
+        f"  lignes d'articles par document : min {per_document['min']}, "
+        f"médiane {per_document['median']}, max {per_document['max']} (total {items['total']})"
+    )
+    lines.append("  colonnes des lignes (ok / missing / invalid / not_annotated) par partition :")
+    for column, per_split in items["columns"].items():
+        cells = "  ".join(
+            f"{split} {' / '.join(str(counts[status]) for status in _STATUSES)}"
+            for split, counts in per_split.items()
+        )
+        lines.append(f"    {column:<24} {cells}")
     return lines
