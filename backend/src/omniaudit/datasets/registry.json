@@ -1,0 +1,206 @@
+{
+  "registry_version": "1.0.0",
+  "datasets": [
+    {
+      "name": "sroie",
+      "title": "SROIE (ICDAR 2019), reçus numérisés",
+      "version": "27be4271b251",
+      "homepage": "https://rrc.cvc.uab.es/?ch=13",
+      "licence": "Usage recherche (SROIE), miroir sous MIT",
+      "allowed_use": "Recherche non commerciale, pas de redistribution des images ni des annotations.",
+      "citation": "Z. Huang et al., ICDAR 2019 Competition on Scanned Receipt OCR and Information Extraction (SROIE), ICDAR 2019.",
+      "modules": ["M1"],
+      "usage": "E1, E5 : OCR (CER, WER) et champs clés (fournisseur, adresse, date, total) sur reçus numérisés.",
+      "languages": ["en"],
+      "access": "open",
+      "files": [
+        {
+          "url": "https://codeload.github.com/zzzDavid/ICDAR-2019-SROIE/zip/27be4271b251c256f695acbade9a801bffe85994",
+          "filename": "ICDAR-2019-SROIE-27be4271b251.zip",
+          "sha256": "48563eb9472b5774512aaca716d789f29ef407fb19fe47a4771e8646abb9593a",
+          "size_bytes": 294236982,
+          "extract": "zip"
+        }
+      ],
+      "notes": "Miroir public zzzDavid/ICDAR-2019-SROIE (dépôt GitHub, commit 27be4271b251c256f695acbade9a801bffe85994) : dossier data/ avec img/, box/ (texte et positions) et key/ (champs clés), 626 reçus de la partition d'entraînement, annotations corrigées par le miroir. La partition de test officielle n'est pas incluse."
+    },
+    {
+      "name": "cord_v2",
+      "title": "CORD v2, reçus photographiés",
+      "version": "7f0115a4b758",
+      "homepage": "https://huggingface.co/datasets/naver-clova-ix/cord-v2",
+      "licence": "CC BY 4.0",
+      "allowed_use": "Usage libre avec mention de la source (CC BY 4.0).",
+      "citation": "S. Park et al., CORD: A Consolidated Receipt Dataset for Post-OCR Parsing, Document Intelligence Workshop at NeurIPS 2019.",
+      "modules": ["M1"],
+      "usage": "E1 : extraction des lignes d'articles (désignation, quantité, prix, montant) et des totaux.",
+      "languages": ["id"],
+      "access": "open",
+      "files": [
+        {
+          "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/7f0115a4b758a71d6473b8d085751692da2fef98/data/train-00000-of-00004-b4aaeceff1d90ecb.parquet",
+          "filename": "train-00000-of-00004.parquet",
+          "sha256": "da3994eee1bf9bd3c57f0d53a72c3a6812c8696c5ba26245987949ddf73483cc",
+          "size_bytes": 490224630,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/7f0115a4b758a71d6473b8d085751692da2fef98/data/train-00001-of-00004-7dbbe248962764c5.parquet",
+          "filename": "train-00001-of-00004.parquet",
+          "sha256": "cce4def16a0d6a6c75f80be712f7494c56c318a8829b712f5c62650155c9e58e",
+          "size_bytes": 441418432,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/7f0115a4b758a71d6473b8d085751692da2fef98/data/train-00002-of-00004-688fe1305a55e5cc.parquet",
+          "filename": "train-00002-of-00004.parquet",
+          "sha256": "591e2db8fe8b1d364b054f46e8c375b7f00e72578914ba46a573b6858162cab2",
+          "size_bytes": 443802181,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/7f0115a4b758a71d6473b8d085751692da2fef98/data/train-00003-of-00004-2d0cd200555ed7fd.parquet",
+          "filename": "train-00003-of-00004.parquet",
+          "sha256": "1ffd9de8d6fbcee7630fd4cdfedff05b9b7fabc0fae4fc17557c5fe7cf178748",
+          "size_bytes": 455555434,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/7f0115a4b758a71d6473b8d085751692da2fef98/data/validation-00000-of-00001-cc3c5779fe22e8ca.parquet",
+          "filename": "validation-00000-of-00001.parquet",
+          "sha256": "0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15",
+          "size_bytes": 242080800,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/7f0115a4b758a71d6473b8d085751692da2fef98/data/test-00000-of-00001-9c204eb3f4e11791.parquet",
+          "filename": "test-00000-of-00001.parquet",
+          "sha256": "51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7",
+          "size_bytes": 234202795,
+          "extract": "none"
+        }
+      ],
+      "notes": "Fichiers parquet (images et annotations dans le même fichier) de la révision 7f0115a4b758a71d6473b8d085751692da2fef98 du dépôt Hugging Face naver-clova-ix/cord-v2 : 4 fichiers d'entraînement (800 reçus), 1 de validation (100) et 1 de test (100). Les parquet sont retenus car ils contiennent images et annotations."
+    },
+    {
+      "name": "funsd",
+      "title": "FUNSD, formulaires numérisés bruités",
+      "version": "1.0",
+      "homepage": "https://guillaumejaume.github.io/FUNSD/",
+      "licence": "Usage recherche non commercial",
+      "allowed_use": "Recherche non commerciale uniquement, pas de redistribution.",
+      "citation": "G. Jaume, H. K. Ekenel, J.-P. Thiran, FUNSD: A Dataset for Form Understanding in Noisy Scanned Documents, ICDAR-OST 2019.",
+      "modules": ["M1"],
+      "usage": "E5 : qualité de l'OCR (CER, WER) sur documents numérisés dégradés.",
+      "languages": ["en"],
+      "access": "open",
+      "files": [
+        {
+          "url": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+          "filename": "dataset.zip",
+          "sha256": "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f",
+          "size_bytes": 16838830,
+          "extract": "zip"
+        }
+      ],
+      "notes": "Archive officielle dataset.zip publiée sur la page du jeu (fichier statique, sans numéro de version : l'empreinte SHA-256 fait foi). Elle contient 149 formulaires d'entraînement et 50 de test, avec images et annotations JSON."
+    },
+    {
+      "name": "rvl_cdip_invoice",
+      "title": "RVL-CDIP, classe « invoice »",
+      "version": "fad615c9ceae",
+      "homepage": "https://huggingface.co/datasets/chainyo/rvl-cdip-invoice",
+      "licence": "Usage recherche (IIT-CDIP, Legacy Tobacco Documents)",
+      "allowed_use": "Recherche non commerciale, pas de redistribution.",
+      "citation": "A. W. Harley, A. Ufkes, K. G. Derpanis, Evaluation of Deep Convolutional Nets for Document Image Classification and Retrieval, ICDAR 2015.",
+      "modules": ["M1"],
+      "usage": "E5 : classification des documents et robustesse de la chaîne sur des scans de factures variés (sans annotation de champs).",
+      "languages": ["en"],
+      "access": "open",
+      "files": [
+        {
+          "url": "https://huggingface.co/datasets/chainyo/rvl-cdip-invoice/resolve/fad615c9ceaecb4476b0a01f29c0a15b276b3a2b/data/train-00000-of-00005.parquet",
+          "filename": "train-00000-of-00005.parquet",
+          "sha256": "f8eee0665cb93f2f2227b250865038f1ca2e9904e36b8804ec043a6b8d656627",
+          "size_bytes": 422803027,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/chainyo/rvl-cdip-invoice/resolve/fad615c9ceaecb4476b0a01f29c0a15b276b3a2b/data/train-00001-of-00005.parquet",
+          "filename": "train-00001-of-00005.parquet",
+          "sha256": "9cc92ab70d50cb833cffaf095fbfb887c44012604d21551793d05b3b66b26211",
+          "size_bytes": 416424609,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/chainyo/rvl-cdip-invoice/resolve/fad615c9ceaecb4476b0a01f29c0a15b276b3a2b/data/train-00002-of-00005.parquet",
+          "filename": "train-00002-of-00005.parquet",
+          "sha256": "10f99a0ee07976444a2464d28b6b7eb601af62dcd7c32c2be73d8b0a1d9e6bfc",
+          "size_bytes": 422892106,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/chainyo/rvl-cdip-invoice/resolve/fad615c9ceaecb4476b0a01f29c0a15b276b3a2b/data/train-00003-of-00005.parquet",
+          "filename": "train-00003-of-00005.parquet",
+          "sha256": "2fa109337873d7b04d9fdae6a950c116b96f71f39d62587dd431337f0a5f9864",
+          "size_bytes": 423234941,
+          "extract": "none"
+        },
+        {
+          "url": "https://huggingface.co/datasets/chainyo/rvl-cdip-invoice/resolve/fad615c9ceaecb4476b0a01f29c0a15b276b3a2b/data/train-00004-of-00005.parquet",
+          "filename": "train-00004-of-00005.parquet",
+          "sha256": "a0104ed2dabcb5c133784fd9ec251f7c63f47f75ba63819e46290af8079bf06d",
+          "size_bytes": 430528683,
+          "extract": "none"
+        }
+      ],
+      "notes": "Sous-ensemble « invoice » seul (19 947 images), 5 fichiers parquet d'environ 420 Mo, issus du miroir Hugging Face chainyo/rvl-cdip-invoice à la révision fad615c9ceaecb4476b0a01f29c0a15b276b3a2b. L'archive complète de RVL-CDIP (environ 38 Go) n'est pas téléchargée. Le miroir ne reprend pas les partitions officielles."
+    },
+    {
+      "name": "cuad",
+      "title": "CUAD v1, contrats commerciaux annotés",
+      "version": "1.0",
+      "homepage": "https://zenodo.org/records/4595826",
+      "licence": "CC BY 4.0",
+      "allowed_use": "Usage libre avec mention de la source (CC BY 4.0).",
+      "citation": "D. Hendrycks, C. Burns, A. Chen, S. Ball, CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review, NeurIPS 2021.",
+      "modules": ["M2"],
+      "usage": "E2 : jeu d'évaluation de la recherche de clauses (Recall@k, MRR) sur 41 catégories.",
+      "languages": ["en"],
+      "access": "open",
+      "files": [
+        {
+          "url": "https://zenodo.org/records/4595826/files/CUAD_v1.zip?download=1",
+          "filename": "CUAD_v1.zip",
+          "sha256": "88b694d99007d39777fa44cd72daf8297773d285dc3eab0091ba32078888d18e",
+          "size_bytes": 105883672,
+          "extract": "zip"
+        }
+      ],
+      "notes": "Archive CUAD_v1.zip de l'enregistrement Zenodo 4595826 (somme MD5 publiée par Zenodo : c38f490a984420b8a62600db401fafd5). Elle contient 510 contrats en PDF et en texte, ainsi que CUAD_v1.json (annotations au format SQuAD)."
+    },
+    {
+      "name": "docile",
+      "title": "DocILE, factures et documents commerciaux",
+      "version": "labeled-trainval",
+      "homepage": "https://docile.rossum.ai/",
+      "licence": "Usage recherche, accès sur demande",
+      "allowed_use": "Recherche non commerciale après accord de Rossum, pas de redistribution.",
+      "citation": "Š. Šimsa et al., DocILE Benchmark for Document Information Localization and Extraction, ICDAR 2023.",
+      "modules": ["M1"],
+      "usage": "E1 : extraction des champs clés et des lignes d'articles sur des mises en page réelles et variées.",
+      "languages": ["en"],
+      "access": "token",
+      "files": [
+        {
+          "url": "https://docile-dataset-rossum.s3.eu-west-1.amazonaws.com/{token}/labeled-trainval.zip",
+          "filename": "labeled-trainval.zip",
+          "sha256": null,
+          "size_bytes": null,
+          "extract": "zip"
+        }
+      ],
+      "notes": "Accès sur demande : le jeton personnel fourni par Rossum se dépose dans data/private/docile_token.txt (voir docs/donnees.md). L'URL suit le script officiel download_dataset.sh du dépôt rossumai/docile. L'empreinte et la taille sont inconnues tant que l'accès n'est pas accordé."
+    }
+  ]
+}
